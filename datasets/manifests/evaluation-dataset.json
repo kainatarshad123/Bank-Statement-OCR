@@ -1,0 +1,24 @@
+{
+  "dataset_name": "StatementFlow Formal Evaluation Dataset",
+  "dataset_version": "0.1.0",
+  "created_date": "2026-08-05",
+  "description": "Manifest for native, OCR, mixed, multilingual, low-quality, encrypted, and malformed bank-statement evaluation files.",
+  "schema_file": "../schemas/ground-truth.schema.json",
+  "annotation_directory": "../annotations",
+  "documents": [
+    {
+      "document_id": "statement_001",
+      "source_file": "../synthetic/statement_001.pdf",
+      "annotation_file": "../annotations/statement_001.json",
+      "category": "synthetic",
+      "country": "Pakistan",
+      "language": "English",
+      "expected_route": "native",
+      "included_in_evaluation": false,
+      "notes": [
+        "Template record only.",
+        "Replace with a real generated or verified PDF before formal scoring."
+      ]
+    }
+  ]
+}

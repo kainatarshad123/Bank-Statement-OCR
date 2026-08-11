@@ -1,0 +1,1360 @@
+.page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  overflow-y: auto;
+  background:
+    radial-gradient(
+      circle at 8% 12%,
+      rgba(143, 185, 178, 0.18),
+      transparent 28%
+    ),
+    radial-gradient(
+      circle at 90% 90%,
+      rgba(169, 118, 31, 0.08),
+      transparent 24%
+    ),
+    var(--paper, #f5f6f1);
+}
+
+/* =========================================================
+   MAIN LOGIN CARD
+   ========================================================= */
+
+.shell {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(380px, 0.78fr);
+  width: min(980px, 100%);
+  min-height: 540px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong, #c3cbbb);
+  border-radius: 18px;
+  background: var(--paper-raised, #ffffff);
+  box-shadow: 0 22px 60px rgba(8, 55, 51, 0.14);
+}
+
+/* =========================================================
+   LEFT BRAND PANEL
+   ========================================================= */
+
+.brandPanel {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 26px 30px 24px;
+  color: #f8fbf9;
+  background:
+    linear-gradient(
+      150deg,
+      rgba(255, 255, 255, 0.08),
+      transparent 38%
+    ),
+    linear-gradient(145deg, #176c64, #083733 74%);
+}
+
+.brandPanel::after {
+  content: "";
+  position: absolute;
+  right: -110px;
+  bottom: -175px;
+  z-index: -1;
+  width: 360px;
+  height: 360px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 52px rgba(255, 255, 255, 0.025),
+    0 0 0 104px rgba(255, 255, 255, 0.018);
+}
+
+.brandGlow {
+  position: absolute;
+  top: -210px;
+  left: -160px;
+  z-index: -1;
+  width: 410px;
+  height: 410px;
+  border-radius: 50%;
+  background: rgba(143, 185, 178, 0.17);
+  filter: blur(20px);
+}
+
+/* =========================================================
+   BRAND
+   ========================================================= */
+
+.brand,
+.mobileBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: inherit;
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  text-decoration: none;
+}
+
+.logoMark {
+  display: inline-grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  place-items: center;
+  color: #e4f7f2;
+}
+
+.reconMark {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.brandCopy {
+  max-width: 430px;
+  margin-top: 28px;
+}
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #c8ded9;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.brandCopy h1 {
+  max-width: 430px;
+  margin: 18px 0 14px;
+  color: #ffffff;
+  font-size: clamp(34px, 4vw, 46px);
+  line-height: 1.04;
+  letter-spacing: -0.055em;
+}
+
+.brandCopy p {
+  max-width: 420px;
+  margin: 0;
+  color: rgba(241, 248, 245, 0.76);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/* =========================================================
+   OLD PREVIEW
+   ========================================================= */
+
+.ledgerPreview {
+  display: none;
+}
+
+/* =========================================================
+   RECON OCR ORB
+   ========================================================= */
+
+.orbStage {
+  position: relative;
+  width: 300px;
+  height: 178px;
+  margin: 10px auto 4px;
+  flex: 0 0 auto;
+  perspective: 900px;
+}
+
+.orbAmbientGlow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 190px;
+  height: 90px;
+  border-radius: 50%;
+  background: rgba(113, 224, 195, 0.15);
+  filter: blur(30px);
+  transform: translate(-50%, -50%);
+}
+
+.ocrOrb {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 142px;
+  height: 142px;
+  overflow: hidden;
+  border: 1px solid rgba(222, 250, 243, 0.2);
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 32% 25%,
+      rgba(224, 255, 247, 0.34),
+      transparent 18%
+    ),
+    radial-gradient(
+      circle at 53% 57%,
+      #166e64,
+      #063d38 68%
+    );
+  box-shadow:
+    inset -18px -20px 34px rgba(0, 24, 21, 0.42),
+    inset 13px 12px 25px rgba(219, 255, 247, 0.07),
+    0 18px 45px rgba(0, 28, 25, 0.35);
+  transform:
+    translate(-50%, -50%)
+    rotateX(7deg)
+    rotateY(-8deg);
+  transform-style: preserve-3d;
+  animation: orbFloat 5s ease-in-out infinite;
+}
+
+.orbHighlight {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(
+      120deg,
+      rgba(255, 255, 255, 0.13),
+      transparent 34%
+    );
+}
+
+.orbGrid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.16;
+  border-radius: inherit;
+  background-image:
+    linear-gradient(
+      rgba(218, 249, 241, 0.32) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(218, 249, 241, 0.32) 1px,
+      transparent 1px
+    );
+  background-size: 22px 22px;
+}
+
+/* =========================================================
+   FLOATING BANK STATEMENT INSIDE ORB
+   ========================================================= */
+
+.statementPlane {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 84px;
+  height: 105px;
+  transform:
+    translate(-50%, -50%)
+    rotateY(-13deg)
+    rotateZ(-5deg);
+}
+
+.statementSheet {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  padding: 9px 8px;
+  border: 1px solid rgba(232, 255, 249, 0.16);
+  border-radius: 7px;
+  background: rgba(229, 250, 244, 0.1);
+  box-shadow: 0 12px 22px rgba(0, 24, 21, 0.22);
+  backdrop-filter: blur(3px);
+}
+
+.statementHeader {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.statementHeader span:first-child {
+  width: 30px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(232, 255, 249, 0.63);
+}
+
+.statementHeader span:last-child {
+  width: 14px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(232, 255, 249, 0.2);
+}
+
+.statementLine,
+.statementLineShort {
+  height: 2px;
+  margin-bottom: 5px;
+  border-radius: 999px;
+  background: rgba(232, 255, 249, 0.2);
+}
+
+.statementLineShort {
+  width: 62%;
+}
+
+.statementRows {
+  display: grid;
+  gap: 4px;
+  margin: 7px 0;
+}
+
+.statementRows i {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(228, 253, 246, 0.2) 0 37%,
+      transparent 37% 43%,
+      rgba(228, 253, 246, 0.12) 43% 68%,
+      transparent 68% 73%,
+      rgba(228, 253, 246, 0.25) 73%
+    );
+}
+
+.detectedTransaction {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 4px -4px 6px;
+  padding: 5px 4px;
+  border: 1px solid rgba(132, 240, 209, 0.38);
+  border-radius: 4px;
+  background: rgba(73, 204, 169, 0.13);
+  box-shadow: 0 0 13px rgba(105, 229, 196, 0.09);
+}
+
+.detectedTransaction span,
+.detectedTransaction strong {
+  color: rgba(230, 255, 249, 0.85);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 5px;
+  font-weight: 500;
+}
+
+.scanBeam {
+  position: absolute;
+  top: 3px;
+  right: -4px;
+  left: -4px;
+  height: 2px;
+  background: #8ff0d4;
+  box-shadow:
+    0 0 6px #8ff0d4,
+    0 0 14px rgba(143, 240, 212, 0.65);
+  animation: statementScan 2.8s ease-in-out infinite;
+}
+
+/* =========================================================
+   CENTER MARK
+   ========================================================= */
+
+.orbCenterMark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  color: rgba(228, 255, 248, 0.92);
+  filter:
+    drop-shadow(
+      0 0 10px rgba(143, 240, 212, 0.45)
+    );
+  transform: translate(-50%, -50%);
+}
+
+.orbCenterMark .reconMark {
+  width: 25px;
+  height: 25px;
+}
+
+/* =========================================================
+   ORBIT RINGS
+   ========================================================= */
+
+.orbitRingOne,
+.orbitRingTwo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border: 1px solid rgba(216, 247, 239, 0.2);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.orbitRingOne {
+  width: 205px;
+  height: 87px;
+  animation: orbitOne 11s linear infinite;
+}
+
+.orbitRingTwo {
+  width: 178px;
+  height: 120px;
+  animation: orbitTwo 14s linear infinite;
+}
+
+/* =========================================================
+   OCR DATA CHIPS
+   ========================================================= */
+
+.orbChipTop,
+.orbChipRight,
+.orbChipBottom {
+  position: absolute;
+  z-index: 5;
+  display: grid;
+  gap: 1px;
+  padding: 5px 7px;
+  border: 1px solid rgba(220, 249, 241, 0.14);
+  border-radius: 7px;
+  background: rgba(4, 49, 44, 0.72);
+  box-shadow: 0 8px 18px rgba(0, 25, 22, 0.2);
+  backdrop-filter: blur(6px);
+}
+
+.orbChipTop span,
+.orbChipRight span,
+.orbChipBottom span {
+  color: rgba(216, 244, 237, 0.5);
+  font-size: 5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.orbChipTop strong,
+.orbChipRight strong,
+.orbChipBottom strong {
+  color: #e3f8f2;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 7px;
+  font-weight: 500;
+}
+
+.orbChipTop {
+  top: 18px;
+  left: 8px;
+  animation: chipFloatOne 4.3s ease-in-out infinite;
+}
+
+.orbChipRight {
+  top: 63px;
+  right: 4px;
+  animation: chipFloatTwo 5s ease-in-out infinite;
+}
+
+.orbChipBottom {
+  bottom: 27px;
+  left: 20px;
+  animation: chipFloatThree 5.5s ease-in-out infinite;
+}
+
+/* =========================================================
+   OCR STATUS
+   ========================================================= */
+
+.orbStatus {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: rgba(220, 246, 239, 0.66);
+  font-size: 8px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.orbStatus i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #72debb;
+  box-shadow: 0 0 7px rgba(114, 222, 187, 0.72);
+  animation: orbPulse 1.8s ease-in-out infinite;
+}
+
+/* =========================================================
+   ORB ANIMATIONS
+   ========================================================= */
+
+@keyframes orbFloat {
+  0%,
+  100% {
+    transform:
+      translate(-50%, -50%)
+      translateY(0)
+      rotateX(7deg)
+      rotateY(-8deg);
+  }
+
+  50% {
+    transform:
+      translate(-50%, -50%)
+      translateY(-5px)
+      rotateX(10deg)
+      rotateY(2deg);
+  }
+}
+
+@keyframes statementScan {
+  0%,
+  100% {
+    top: 3px;
+    opacity: 0.4;
+  }
+
+  50% {
+    top: calc(100% - 5px);
+    opacity: 1;
+  }
+}
+
+@keyframes orbitOne {
+  from {
+    transform:
+      translate(-50%, -50%)
+      rotate(-14deg);
+  }
+
+  to {
+    transform:
+      translate(-50%, -50%)
+      rotate(346deg);
+  }
+}
+
+@keyframes orbitTwo {
+  from {
+    transform:
+      translate(-50%, -50%)
+      rotate(58deg);
+  }
+
+  to {
+    transform:
+      translate(-50%, -50%)
+      rotate(-302deg);
+  }
+}
+
+@keyframes chipFloatOne {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes chipFloatTwo {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+@keyframes chipFloatThree {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes orbPulse {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(0.85);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* =========================================================
+   TRUST ITEMS
+   ========================================================= */
+
+.trustList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 18px;
+  color: rgba(241, 248, 245, 0.76);
+  font-size: 10px;
+}
+
+.trustList span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* =========================================================
+   FORM SIDE
+   ========================================================= */
+
+.formPanel {
+  display: grid;
+  min-width: 0;
+  place-items: center;
+  padding: 24px 34px;
+  background:
+    linear-gradient(
+      rgba(255, 255, 255, 0.96),
+      rgba(255, 255, 255, 0.96)
+    ),
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 27px,
+      rgba(11, 79, 74, 0.035) 28px
+    );
+}
+
+.formWrap {
+  width: min(340px, 100%);
+}
+
+.mobileBrand {
+  display: none;
+  color: #16241f;
+}
+
+.mobileBrand .logoMark {
+  color: #0b4f4a;
+}
+
+/* =========================================================
+   FORM HEADING
+   ========================================================= */
+
+.formHeading {
+  margin-bottom: 16px;
+}
+
+.securityIcon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  margin-bottom: 11px;
+  border: 1px solid #dbe0d5;
+  border-radius: 10px;
+  background: #e3edea;
+  color: #0b4f4a;
+}
+
+.eyebrow {
+  margin: 0 0 5px;
+  color: #0b4f4a;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.formHeading h2 {
+  margin: 0;
+  color: #16241f;
+  font-size: 29px;
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+}
+
+.formHeading > p:last-child {
+  margin: 7px 0 0;
+  color: #6d7a70;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+/* =========================================================
+   FORM
+   ========================================================= */
+
+.form {
+  display: grid;
+  gap: 10px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  color: #3e4b44;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.field input {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid #c3cbbb;
+  border-radius: 9px;
+  outline: none;
+  background: #ffffff;
+  color: #16241f;
+  font: inherit;
+  font-weight: 400;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.field input::placeholder {
+  color: #95a199;
+}
+
+.field input:focus {
+  border-color: #0b4f4a;
+  box-shadow: 0 0 0 3px rgba(11, 79, 74, 0.1);
+}
+
+/* =========================================================
+   PASSWORD
+   ========================================================= */
+
+.passwordControl {
+  position: relative;
+  display: block;
+}
+
+.passwordControl input {
+  padding-right: 43px;
+}
+
+.passwordControl button {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #6d7a70;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.passwordControl button:hover {
+  background: #eef0e9;
+  color: #0b4f4a;
+}
+
+/* =========================================================
+   REMEMBER / FORGOT
+   ========================================================= */
+
+.formOptions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.remember {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+  color: #6d7a70;
+  font-size: 10px;
+}
+
+.remember input {
+  flex: 0 0 auto;
+  accent-color: #0b4f4a;
+}
+
+.textButton,
+.signupPrompt button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #0b4f4a;
+  font-size: 10px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.textButton {
+  justify-self: end;
+  white-space: nowrap;
+}
+
+.textButton:hover,
+.signupPrompt button:hover {
+  text-decoration: underline;
+}
+
+/* =========================================================
+   ERROR
+   ========================================================= */
+
+.error {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid #ecc9c6;
+  border-radius: 8px;
+  background: #f7e7e5;
+  color: #b23b3b;
+  font-size: 10px;
+}
+
+/* =========================================================
+   SIGN IN BUTTON
+   ========================================================= */
+
+.submit {
+  display: inline-flex;
+  min-height: 41px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 9px;
+  background: #0b4f4a;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(11, 79, 74, 0.16);
+  transition:
+    transform 160ms ease,
+    background 160ms ease;
+}
+
+.submit:hover {
+  background: #083733;
+  transform: translateY(-1px);
+}
+
+/* =========================================================
+   DIVIDER
+   ========================================================= */
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 14px 0 11px;
+  color: #95a199;
+  font-size: 9px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  min-width: 14px;
+  height: 1px;
+  background: #dbe0d5;
+}
+
+.divider span {
+  white-space: nowrap;
+}
+
+/* =========================================================
+   SOCIAL BUTTONS
+   ========================================================= */
+
+.socialRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.socialRow button {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 39px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 9px;
+  border: 1px solid #dbe0d5;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #3e4b44;
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.socialRow button:hover {
+  border-color: #c3cbbb;
+  background: #eef0e9;
+}
+
+.googleMark {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+
+.microsoftMark {
+  display: grid;
+  width: 13px;
+  height: 13px;
+  flex: 0 0 auto;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 1px;
+}
+
+.microsoftMark i:nth-child(1) {
+  background: #f35325;
+}
+
+.microsoftMark i:nth-child(2) {
+  background: #81bc06;
+}
+
+.microsoftMark i:nth-child(3) {
+  background: #05a6f0;
+}
+
+.microsoftMark i:nth-child(4) {
+  background: #ffba08;
+}
+
+/* =========================================================
+   SIGN UP
+   ========================================================= */
+
+.signupPrompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 3px 5px;
+  margin-top: 12px;
+  color: #6d7a70;
+  text-align: center;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.signupPrompt button {
+  white-space: normal;
+}
+
+.demoNote {
+  margin: 12px 0 0;
+  padding-top: 11px;
+  border-top: 1px solid #dbe0d5;
+  color: #95a199;
+  text-align: center;
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+/* =========================================================
+   SMALL LAPTOP
+   ========================================================= */
+
+@media (max-width: 980px) {
+  .page {
+    padding: 12px;
+  }
+
+  .shell {
+    width: min(900px, 100%);
+    grid-template-columns:
+      minmax(0, 0.82fr)
+      minmax(360px, 0.88fr);
+  }
+
+  .brandPanel {
+    padding: 24px 26px 22px;
+  }
+
+  .brandCopy {
+    margin-top: 28px;
+  }
+
+  .brandCopy h1 {
+    font-size: 38px;
+  }
+
+  .formPanel {
+    padding: 22px 28px;
+  }
+
+  .orbStage {
+    transform: scale(0.92);
+    transform-origin: center;
+  }
+}
+
+/* =========================================================
+   TABLET
+   ========================================================= */
+
+@media (max-width: 760px) {
+  .page {
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    overflow-y: auto;
+    background: #f5f6f1;
+  }
+
+  .shell {
+    display: block;
+    width: min(390px, calc(100vw - 32px));
+    min-height: auto;
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    border: 1px solid #c3cbbb;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 18px 48px rgba(8, 55, 51, 0.12);
+  }
+
+  .brandPanel {
+    display: none;
+  }
+
+  .formPanel {
+    display: block;
+    min-height: auto;
+    padding: 20px 22px;
+  }
+
+  .mobileBrand {
+    display: inline-flex;
+    margin-bottom: 14px;
+    font-size: 18px;
+  }
+
+  .mobileBrand .logoMark {
+    width: 32px;
+    height: 32px;
+  }
+
+  .formWrap {
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto;
+  }
+
+  .securityIcon {
+    width: 32px;
+    height: 32px;
+    margin-bottom: 8px;
+  }
+
+  .formHeading {
+    margin-bottom: 12px;
+  }
+
+  .formHeading h2 {
+    font-size: 25px;
+  }
+
+  .formHeading > p:last-child {
+    margin-top: 5px;
+    font-size: 11px;
+  }
+
+  .form {
+    gap: 8px;
+  }
+
+  .field {
+    gap: 4px;
+  }
+
+  .field input {
+    min-height: 38px;
+  }
+
+  .formOptions {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .textButton {
+    justify-self: end;
+    white-space: nowrap;
+  }
+
+  .submit {
+    min-height: 39px;
+  }
+
+  .divider {
+    margin: 10px 0 8px;
+  }
+
+  .socialRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .socialRow button {
+    width: 100%;
+    min-height: 38px;
+  }
+
+  .signupPrompt {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 5px;
+    margin-top: 9px;
+  }
+
+  .demoNote {
+    margin-top: 9px;
+    padding-top: 8px;
+  }
+}
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 480px) {
+  .page {
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 10px;
+    overflow-y: auto;
+    background: #f5f6f1;
+  }
+
+  .shell {
+    width: min(345px, calc(100vw - 20px));
+    min-height: auto;
+    max-height: calc(100dvh - 20px);
+    overflow-y: auto;
+    border: 1px solid #c3cbbb;
+    border-radius: 15px;
+    background: #ffffff;
+    box-shadow: 0 14px 36px rgba(8, 55, 51, 0.1);
+  }
+
+  .formPanel {
+    min-height: auto;
+    padding: 16px 16px 18px;
+  }
+
+  .mobileBrand {
+    margin-bottom: 12px;
+    font-size: 17px;
+  }
+
+  .mobileBrand .logoMark {
+    width: 30px;
+    height: 30px;
+  }
+
+  .formWrap {
+    max-width: 300px;
+  }
+
+  .securityIcon {
+    width: 30px;
+    height: 30px;
+    margin-bottom: 7px;
+  }
+
+  .eyebrow {
+    font-size: 8px;
+  }
+
+  .formHeading {
+    margin-bottom: 10px;
+  }
+
+  .formHeading h2 {
+    font-size: 23px;
+  }
+
+  .formHeading > p:last-child {
+    margin-top: 4px;
+    font-size: 10px;
+  }
+
+  .form {
+    gap: 7px;
+  }
+
+  .field {
+    gap: 4px;
+    font-size: 10px;
+  }
+
+  .field input {
+    min-height: 36px;
+  }
+
+  .formOptions {
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 6px;
+  }
+
+  .textButton {
+    justify-self: start;
+    white-space: normal;
+  }
+
+  .submit {
+    min-height: 38px;
+  }
+
+  .divider {
+    margin: 9px 0 7px;
+  }
+
+  .socialRow {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .socialRow button {
+    width: 100%;
+    min-height: 38px;
+  }
+
+  .signupPrompt {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    margin-top: 8px;
+  }
+
+  .signupPrompt button {
+    display: block;
+    width: fit-content;
+  }
+
+  .demoNote {
+    margin-top: 8px;
+    padding-top: 7px;
+    font-size: 8px;
+  }
+}
+
+/* =========================================================
+   VERY SMALL PHONE
+   ========================================================= */
+
+@media (max-width: 360px) {
+  .page {
+    padding: 8px;
+  }
+
+  .shell {
+    width: min(325px, calc(100vw - 16px));
+  }
+
+  .formPanel {
+    padding: 14px 14px 16px;
+  }
+
+  .formWrap {
+    max-width: 285px;
+  }
+
+  .mobileBrand {
+    margin-bottom: 10px;
+  }
+
+  .formHeading h2 {
+    font-size: 22px;
+  }
+
+  .divider {
+    gap: 6px;
+    font-size: 8px;
+  }
+}
+
+/* =========================================================
+   SHORT LAPTOP HEIGHT
+   ========================================================= */
+
+@media (max-height: 620px) and (min-width: 761px) {
+  .page {
+    align-items: start;
+  }
+
+  .shell {
+    min-height: 520px;
+  }
+
+  .brandCopy {
+    margin-top: 20px;
+  }
+
+  .formPanel {
+    padding-block: 18px;
+  }
+
+  .orbStage {
+    transform: scale(0.82);
+    transform-origin: top center;
+    margin-top: 2px;
+    margin-bottom: -20px;
+  }
+}
+
+/* =========================================================
+   ACCESSIBILITY
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .page *,
+  .page *::before,
+  .page *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

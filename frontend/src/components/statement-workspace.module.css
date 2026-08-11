@@ -1,0 +1,701 @@
+.workspace {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: 16px;
+  color: #16241f;
+}
+
+.statementHeader {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid #dbe0d5;
+  border-radius: 13px;
+  background: #ffffff;
+}
+
+.fileIdentity {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 11px;
+}
+
+.fileIcon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 11px;
+  background: #e3edea;
+  color: #0b4f4a;
+}
+
+.fileIdentity > div:last-child {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.fileIdentity strong {
+  max-width: min(420px, 48vw);
+  overflow: hidden;
+  color: #16241f;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fileIdentity span {
+  overflow: hidden;
+  color: #6d7a70;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.headerActions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 7px;
+}
+
+.headerActions button {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 11px;
+  border: 1px solid #dbe0d5;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #3e4b44;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.headerActions button:hover {
+  border-color: #c9bfdf;
+  background: #faf8fd;
+}
+
+.statusCompleted,
+.statusReview {
+  display: inline-flex;
+  min-height: 27px;
+  align-items: center;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.statusCompleted {
+  background: #dcf8e9;
+  color: #08784f;
+}
+
+.statusReview {
+  background: #fff0d8;
+  color: #a45d0a;
+}
+
+.summaryCard {
+  display: grid;
+  grid-template-columns:
+    minmax(120px, 0.9fr)
+    minmax(160px, 1.05fr)
+    minmax(130px, 0.9fr)
+    minmax(150px, 1.15fr)
+    minmax(190px, 1.35fr);
+  gap: 1px;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #dbe0d5;
+  border-radius: 13px;
+  background: #dbe0d5;
+}
+
+.summaryCard > div {
+  display: grid;
+  min-width: 0;
+  align-content: center;
+  gap: 6px;
+  padding: 14px;
+  background: #ffffff;
+}
+
+.summaryCard span {
+  color: #6d7a70;
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.summaryCard strong {
+  min-width: 0;
+  overflow: hidden;
+  color: #16241f;
+  font-size: 12px;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.summaryCard > div:nth-child(2) strong {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 11px;
+  letter-spacing: -0.025em;
+}
+
+.summaryCard > div:last-child strong {
+  white-space: normal;
+}
+
+.successBanner,
+.reconciledBanner,
+.mismatchBanner {
+  display: flex;
+  min-height: 54px;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 1px solid;
+  border-radius: 12px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.successBanner,
+.reconciledBanner {
+  border-color: #a9edc9;
+  background: #ecfdf3;
+  color: #08784f;
+}
+
+.mismatchBanner {
+  border-color: #ffd27e;
+  background: #fffaeb;
+  color: #b54708;
+}
+
+.warningPanel {
+  overflow: hidden;
+  border: 1px solid #ffd27e;
+  border-radius: 12px;
+  background: #fffaeb;
+  color: #b54708;
+}
+
+.warningPanel summary {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  gap: 9px;
+  padding: 0 15px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.warningPanel ul {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0 20px 16px 44px;
+  color: #8d4a0a;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.transactionSection {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid #dbe0d5;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.transactionHeading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.transactionHeading h2 {
+  margin: 0;
+  color: #16241f;
+  font-size: 21px;
+}
+
+.transactionHeading p {
+  margin: 4px 0 0;
+  color: #6d7a70;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.addButton {
+  display: inline-flex;
+  min-height: 38px;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border: 1px solid #dbe0d5;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #16241f;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.transactionSearch {
+  display: flex;
+  width: min(480px, 100%);
+  align-items: center;
+  gap: 8px;
+  padding: 0 11px;
+  border: 1px solid #dbe0d5;
+  border-radius: 9px;
+  color: #8591a3;
+}
+
+.transactionSearch input {
+  width: 100%;
+  min-height: 40px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #16241f;
+  font-size: 12px;
+}
+
+.tableWrapper {
+  min-width: 0;
+  overflow-x: auto;
+  border: 1px solid #dbe0d5;
+  border-radius: 11px;
+}
+
+.transactionTable {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  background: #ffffff;
+}
+
+.tableWrapper:has(.emptyTransactions) {
+  overflow-x: hidden;
+}
+
+.tableWrapper:has(.emptyTransactions) .transactionTable {
+  min-width: 0;
+}
+
+.transactionTable th,
+.transactionTable td {
+  padding: 12px 11px;
+  border-bottom: 1px solid #e3e8ef;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.transactionTable th {
+  background: #f8fafc;
+  color: #667085;
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.transactionTable td {
+  color: #16241f;
+  font-size: 11px;
+}
+
+.transactionTable tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.transactionTable tbody tr:hover {
+  background: #fbfcfe;
+}
+
+.descriptionButton {
+  max-width: 320px;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: #16241f;
+  font: inherit;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.descriptionButton:hover {
+  color: #0b4f4a;
+  text-decoration: underline;
+}
+
+.debitAmount {
+  color: #dc2626 !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.creditAmount {
+  color: #079455 !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.debitBadge,
+.creditBadge {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  padding: 0 8px;
+  border-radius: 999px;
+  color: #ffffff;
+  font-size: 8px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.debitBadge {
+  background: #ef4444;
+}
+
+.creditBadge {
+  background: #16241f;
+}
+
+.rowActions {
+  display: flex;
+  gap: 5px;
+}
+
+.rowActions button {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #16241f;
+  cursor: pointer;
+}
+
+.rowActions button:hover {
+  background: #eef2f7;
+}
+
+.rowActions .deleteButton {
+  color: #ef4444;
+}
+
+.emptyTransactions {
+  height: 150px;
+  padding: 28px !important;
+  color: #6d7a70 !important;
+  text-align: center !important;
+}
+
+.editorBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 600;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(4px);
+}
+
+.editorModal {
+  width: min(660px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  border-radius: 15px;
+  background: #ffffff;
+  box-shadow: 0 30px 80px rgba(15, 23, 42, 0.35);
+}
+
+.editorModal header {
+  display: flex;
+  min-height: 68px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 0 18px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.editorModal header > div {
+  display: grid;
+  gap: 3px;
+}
+
+.editorModal header span {
+  color: #0b4f4a;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.editorModal header h2 {
+  margin: 0;
+  color: #16241f;
+  font-size: 19px;
+}
+
+.editorModal header button {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid #dbe0d5;
+  border-radius: 9px;
+  background: #ffffff;
+}
+
+.editorGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+  padding: 18px;
+}
+
+.editorGrid label {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+
+.editorGrid label > span {
+  color: #667085;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.editorGrid input,
+.editorGrid textarea,
+.editorGrid select {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid #dbe0d5;
+  border-radius: 9px;
+  outline: 0;
+  background: #ffffff;
+  color: #16241f;
+  font: inherit;
+}
+
+.editorGrid textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+
+.fullField {
+  grid-column: 1 / -1;
+}
+
+.editorModal footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 13px 18px;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.editorModal footer button {
+  min-height: 38px;
+  padding: 0 13px;
+  border: 1px solid #dbe0d5;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #16241f;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.editorModal footer .saveButton {
+  border-color: #0b4f4a;
+  background: #0b4f4a;
+  color: #ffffff;
+}
+
+@media (max-width: 1100px) {
+  .statementHeader {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .fileIdentity strong {
+    max-width: calc(100vw - 120px);
+  }
+
+  .headerActions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .summaryCard {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .summaryCard > div:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .workspace {
+    gap: 12px;
+  }
+
+  .statementHeader,
+  .transactionSection {
+    padding: 13px;
+  }
+
+  .fileIdentity {
+    width: 100%;
+  }
+
+  .fileIdentity strong {
+    max-width: calc(100vw - 100px);
+  }
+
+  .headerActions button {
+    flex: 1 1 120px;
+    justify-content: center;
+  }
+
+  .headerActions > span {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .summaryCard {
+    grid-template-columns: 1fr;
+  }
+
+  .summaryCard > div:last-child {
+    grid-column: auto;
+  }
+
+  .summaryCard strong {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .summaryCard > div:nth-child(2) strong {
+    word-break: break-all;
+  }
+
+  .transactionHeading {
+    flex-direction: column;
+  }
+
+  .addButton {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .successBanner,
+  .reconciledBanner,
+  .mismatchBanner {
+    min-height: 0;
+    align-items: flex-start;
+    padding: 13px;
+  }
+
+  .transactionTable {
+    min-width: 680px;
+  }
+
+  .tableWrapper:has(.emptyTransactions) .transactionTable {
+    min-width: 0;
+  }
+
+  .editorGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .fullField {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .headerActions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .headerActions > span {
+    grid-column: 1 / -1;
+  }
+
+  .headerActions button:first-of-type {
+    grid-column: 1 / -1;
+  }
+
+  .transactionSection {
+    gap: 12px;
+  }
+
+  .transactionHeading h2 {
+    font-size: 19px;
+  }
+
+  .emptyTransactions {
+    height: 125px;
+    padding: 20px !important;
+  }
+
+  .editorBackdrop {
+    padding: 10px;
+  }
+
+  .editorModal footer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .editorModal footer button {
+    width: 100%;
+  }
+}
+.workspace { color:#16241f; }
+.statementHeader, .metadataCard, .reconciliationCard, .transactionsCard { border-color:#dbe0d5; border-radius:12px; box-shadow:0 8px 24px rgba(22,36,31,.045); }
+.fileIcon { background:#e3edea; color:#0b4f4a; }
+.headerActions button:hover { border-color:#8fb9b2; background:#f2f6f3; color:#083733; }
+.tabActive { color:#0b4f4a; }
+.tabActive::after { background:#0b4f4a; }
+.amount, .confidenceValue, .transactionDate { font-family:"IBM Plex Mono",monospace; }

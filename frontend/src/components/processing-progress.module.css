@@ -1,0 +1,335 @@
+.processingWorkspace {
+  display: grid;
+  width: 100%;
+  gap: 22px;
+  padding: 26px;
+  border: 1px solid #dbe0d5;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #16241f;
+}
+
+.processingHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 22px;
+}
+
+.processingHeader > div {
+  display: grid;
+  gap: 5px;
+}
+
+.eyebrow {
+  color: #0b4f4a;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.processingHeader h2 {
+  margin: 0;
+  color: #16241f;
+  font-size: 26px;
+  letter-spacing: -0.025em;
+}
+
+.processingHeader p {
+  margin: 0;
+  color: #6d7a70;
+  line-height: 1.55;
+}
+
+.elapsedTime {
+  flex: 0 0 auto;
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: #eef0e9;
+  color: #5e6c83;
+  font-family: Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.progressOverview {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 13px;
+  padding: 16px;
+  border: 1px solid #cfe0da;
+  border-radius: 13px;
+  background: #f7f9f5;
+}
+
+.engineIcon {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border-radius: 13px;
+  background: #e3edea;
+  color: #0b4f4a;
+}
+
+.progressCopy {
+  display: grid;
+  gap: 4px;
+}
+
+.progressCopy strong {
+  color: #16241f;
+  font-size: 14px;
+}
+
+.progressCopy span {
+  color: #748198;
+  font-size: 12px;
+}
+
+.progressPercent {
+  color: #0b4f4a;
+  font-family: Consolas, monospace;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.progressTrack {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #edf0f4;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    #0b4f4a,
+    #5b82ee
+  );
+  transition: width 500ms ease;
+}
+
+.fileProgressCard {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 15px;
+  border: 1px solid #dbe0d5;
+  border-radius: 13px;
+  background: #fafbfd;
+}
+
+.fileStatusIcon {
+  display: grid;
+  width: 43px;
+  height: 43px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 12px;
+  background: #edf4ff;
+  color: #0b4f4a;
+}
+
+.fileDetails {
+  display: grid;
+  min-width: 0;
+  gap: 9px;
+}
+
+.fileDetails > strong {
+  overflow: hidden;
+  color: #16241f;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fileStages {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.fileStages > i {
+  width: 13px;
+  height: 1px;
+  background: #d8dee8;
+}
+
+.fileStage,
+.fileStageActive {
+  display: inline-flex;
+  min-height: 25px;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.fileStage {
+  background: #f0f2f5;
+  color: #9aa5b5;
+}
+
+.fileStageActive {
+  background: #e3edea;
+  color: #0b4f4a;
+}
+
+.processingSteps {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.processingStep {
+  position: relative;
+  display: grid;
+  min-height: 76px;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 13px;
+}
+
+.processingStep:not(:last-child)::after {
+  position: absolute;
+  top: 42px;
+  bottom: 0;
+  left: 21px;
+  width: 2px;
+  background: #dbe0d5;
+  content: "";
+}
+
+.processingStepComplete:not(:last-child)::after {
+  background: #9fbbfa;
+}
+
+.stepIndicator {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 43px;
+  height: 43px;
+  place-items: center;
+  border: 2px solid #d7deea;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #9ba7b8;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.processingStepActive .stepIndicator {
+  border-color: #0b4f4a;
+  color: #0b4f4a;
+  box-shadow: 0 0 0 5px #edf3ff;
+}
+
+.processingStepComplete .stepIndicator {
+  border-color: #7da2f5;
+  background: #edf3ff;
+  color: #0b4f4a;
+}
+
+.stepContent {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  padding-top: 3px;
+}
+
+.stepContent strong {
+  color: #9aa6b8;
+  font-size: 14px;
+}
+
+.stepContent span {
+  color: #a2adbd;
+  font-size: 12px;
+}
+
+.processingStepActive .stepContent strong,
+.processingStepComplete .stepContent strong {
+  color: #16241f;
+}
+
+.processingStepActive .stepContent span,
+.processingStepComplete .stepContent span {
+  color: #6d7a70;
+}
+
+.processingFooter {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f7f8fa;
+  color: #6d7a70;
+}
+
+.processingFooter p {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.spinning {
+  animation: processing-spin 900ms linear infinite;
+}
+
+@keyframes processing-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 650px) {
+  .processingWorkspace {
+    gap: 18px;
+    padding: 17px;
+  }
+
+  .processingHeader {
+    flex-direction: column;
+  }
+
+  .processingHeader h2 {
+    font-size: 22px;
+  }
+
+  .elapsedTime {
+    align-self: flex-start;
+  }
+
+  .progressOverview {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .progressPercent {
+    grid-column: 2;
+  }
+
+  .fileStages {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .fileStages > i {
+    display: none;
+  }
+}
+.processingWorkspace { border-color:#dbe0d5; border-radius:14px; background:#fff; box-shadow:0 14px 34px rgba(22,36,31,.055); }
+.eyebrow { color:#0b4f4a; }
+.processingHeader h2 { color:#16241f; }
+.elapsedTime { background:#eef0e9; color:#3e4b44; font-family:"IBM Plex Mono",monospace; }
+.progressOverview { border-color:#cfe0da; background:#f3f7f4; }
+.engineIcon { background:#e3edea; color:#0b4f4a; }

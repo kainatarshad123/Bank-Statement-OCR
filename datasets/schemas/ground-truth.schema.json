@@ -1,0 +1,300 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://statementflow.local/schemas/ground-truth.schema.json",
+  "title": "StatementFlow AI Ground-Truth Evaluation Record",
+  "description": "Defines the expected document-level and transaction-level values used to evaluate bank-statement extraction results.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "document_id",
+    "source_file",
+    "expected_route",
+    "country",
+    "language",
+    "currency",
+    "page_count",
+    "transaction_count",
+    "transactions"
+  ],
+  "properties": {
+    "document_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique identifier for the evaluation statement."
+    },
+    "source_file": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Relative path or filename of the source bank-statement PDF."
+    },
+    "bank_name": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Expected bank or financial-institution name."
+    },
+    "country": {
+      "type": "string",
+      "minLength": 2,
+      "description": "Country represented by the statement."
+    },
+    "language": {
+      "type": "string",
+      "minLength": 2,
+      "description": "Primary language of the statement."
+    },
+    "expected_route": {
+      "type": "string",
+      "enum": [
+        "native",
+        "ocr",
+        "mixed"
+      ],
+      "description": "Expected document-processing route."
+    },
+    "page_count": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Expected number of pages."
+    },
+    "account_holder": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "account_number": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "masked_account_number": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "account_type": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "statement_start_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "statement_end_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "statement_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "description": "Expected ISO-style three-letter currency code."
+    },
+    "opening_balance": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^-?[0-9]+(?:\\.[0-9]{1,2})?$"
+    },
+    "closing_balance": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^-?[0-9]+(?:\\.[0-9]{1,2})?$"
+    },
+    "transaction_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "expected_status": {
+      "type": "string",
+      "enum": [
+        "completed",
+        "review_required",
+        "failed"
+      ],
+      "default": "completed"
+    },
+    "expected_reconciled": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "document_notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "transactions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/transaction"
+      }
+    }
+  },
+  "$defs": {
+    "boundingBox": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x0",
+        "y0",
+        "x1",
+        "y1"
+      ],
+      "properties": {
+        "x0": {
+          "type": "number"
+        },
+        "y0": {
+          "type": "number"
+        },
+        "x1": {
+          "type": "number"
+        },
+        "y1": {
+          "type": "number"
+        }
+      }
+    },
+    "transaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "transaction_index",
+        "transaction_date",
+        "description",
+        "debit",
+        "credit",
+        "amount",
+        "balance",
+        "page_number"
+      ],
+      "properties": {
+        "transaction_index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "transaction_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "raw_date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "type": "string"
+        },
+        "raw_description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "transaction_type": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "debit",
+            "credit",
+            "unknown",
+            null
+          ]
+        },
+        "amount": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^-?[0-9]+(?:\\.[0-9]{1,2})?$"
+        },
+        "debit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^-?[0-9]+(?:\\.[0-9]{1,2})?$"
+        },
+        "credit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^-?[0-9]+(?:\\.[0-9]{1,2})?$"
+        },
+        "balance": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^-?[0-9]+(?:\\.[0-9]{1,2})?$"
+        },
+        "currency": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Z]{3}$"
+        },
+        "page_number": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "bounding_box": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/boundingBox"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "expected_warning_codes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}
