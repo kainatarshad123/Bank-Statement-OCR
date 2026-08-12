@@ -1,0 +1,87 @@
+from __future__ import annotations
+
+from typing import Any, Literal
+
+from pydantic import BaseModel, Field, model_validator
+
+
+CorrectionField = Literal[
+    "transaction_date",
+    "description",
+    "debit",
+    "credit",
+    "balance",
+]
+
+
+class TransactionCorrectionRequest(BaseModel):
+    """Human correction applied to one canonical transaction."""
+
+    transaction_date: str | None = None
+    description: str | None = None
+    debit: str | None = None
+    credit: str | None = None
+    balance: str | None = None
+
+    reason: str | None = Field(
+        default=None,
+        max_length=500,
+        description="Optional explanation for the manual correction.",
+    )
+
+    @model_validator(mode="after")
+    def validate_correction(
+        self,
+    ) -> "TransactionCorrectionRequest":
+        editable_fields = {
+            "transaction_date",
+            "description",
+            "debit",
+            "credit",
+            "balance",
+        }
+
+        changed_fields = (
+            self.model_fields_set
+            & editable_fields
+        )
+
+        if not changed_fields:
+            raise ValueError(
+                "At least one transaction field must be corrected."
+            )
+
+        if "description" in changed_fields:
+            if (
+                self.description is None
+                or not self.description.strip()
+            ):
+                raise ValueError(
+                    "description cannot be empty."
+                )
+
+        if (
+            "debit" in changed_fields
+            and "credit" in changed_fields
+            and self.debit is not None
+            and self.credit is not None
+        ):
+            raise ValueError(
+                "A correction cannot set both debit and credit."
+            )
+
+        return self
+
+
+class TransactionCorrectionResponse(BaseModel):
+    """Response returned after a transaction correction is persisted."""
+
+    statement_id: str
+    transaction_index: int
+    corrected_fields: list[str]
+
+    processing_status: str
+    reconciliation_status: str | None
+
+    transaction: dict[str, Any]
+    reconciliation: dict[str, Any]

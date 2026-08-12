@@ -166,6 +166,18 @@ def _determine_processing_status(
 
     return "completed"
 
+def determine_processing_status(
+    metadata: dict[str, Any],
+    reconciliation_result: dict[str, Any],
+    warnings: list[str],
+) -> str:
+    """Return the canonical final processing status."""
+
+    return _determine_processing_status(
+        metadata,
+        reconciliation_result,
+        warnings,
+    )
 
 def process_scanned_statement(
     pdf_path: str | Path,

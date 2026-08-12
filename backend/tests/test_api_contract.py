@@ -19,6 +19,10 @@ EXPECTED_ROUTES = {
     ("GET", "/api/statements/{statement_id}/status"),
     ("GET", "/api/statements/{statement_id}"),
     ("GET", "/api/statements/{statement_id}/result"),
+    (
+    "PATCH",
+    "/api/statements/{statement_id}/transactions/{transaction_index}",
+),
 }
 
 
@@ -114,7 +118,10 @@ def test_openapi_schema_is_available() -> None:
     assert "/api/statements/{statement_id}/status" in body["paths"]
     assert "/api/statements/{statement_id}/retry" in body["paths"]
     assert "/api/statements/{statement_id}/result" in body["paths"]
-
+    assert (
+    "/api/statements/{statement_id}/transactions/{transaction_index}"
+    in body["paths"]
+)
 
 def test_missing_result_response_does_not_leak_private_data() -> None:
     response = client.get(
