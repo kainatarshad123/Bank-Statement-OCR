@@ -194,6 +194,25 @@ export interface TransactionCorrectionResponse {
   reconciliation: Record<string, unknown>;
 }
 
+export interface TransactionAdditionRequest {
+  transaction_date: string;
+  description: string;
+  debit?: string | null;
+  credit?: string | null;
+  balance?: string | null;
+  insert_after_transaction_index?: number | null;
+  reason?: string | null;
+}
+
+export interface TransactionAdditionResponse {
+  statement_id: string;
+  transaction_index: number;
+  processing_status: string;
+  reconciliation_status: string | null;
+  transaction: Record<string, unknown>;
+  reconciliation: Record<string, unknown>;
+}
+
 function isRecord(
   value: unknown,
 ): value is Record<string, unknown> {
@@ -436,6 +455,17 @@ function normalizeTransactionSource(
         ]),
     );
 
+  const extractionMethod =
+    asNullableString(
+      firstDefined(source, [
+        "extraction_method",
+        "method",
+      ]) ??
+        firstDefined(transaction, [
+          "extraction_method",
+        ]),
+    );
+
   const boundingBox =
     normalizeBoundingBox(
       firstDefined(source, [
@@ -455,10 +485,12 @@ function normalizeTransactionSource(
   return {
     page_number:
       pageNumber !== null
-        ? Math.max(
-            1,
-            Math.trunc(pageNumber),
-          )
+        ? extractionMethod === "manual"
+          ? 0
+          : Math.max(
+              1,
+              Math.trunc(pageNumber),
+            )
         : null,
 
     bounding_box:
@@ -478,15 +510,7 @@ function normalizeTransactionSource(
       ),
 
     extraction_method:
-      asNullableString(
-        firstDefined(source, [
-          "extraction_method",
-          "method",
-        ]) ??
-          firstDefined(transaction, [
-            "extraction_method",
-          ]),
-      ),
+      extractionMethod,
   };
 }
 
@@ -1637,6 +1661,32 @@ export async function getStoredStatementFile(
     },
   );
 }
+
+export async function addStatementTransaction(
+  statementId: string,
+  addition: TransactionAdditionRequest,
+): Promise<TransactionAdditionResponse> {
+  const response = await fetch(
+    `${API_BASE_URL}/statements/${statementId}/transactions`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(addition),
+    },
+  );
+
+  if (!response.ok) {
+    throw await parseError(
+      response,
+      "The transaction could not be added.",
+    );
+  }
+
+  return response.json() as Promise<TransactionAdditionResponse>;
+}
+
 
 export async function correctStatementTransaction(
   statementId: string,

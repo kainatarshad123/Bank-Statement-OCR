@@ -85,3 +85,85 @@ class TransactionCorrectionResponse(BaseModel):
 
     transaction: dict[str, Any]
     reconciliation: dict[str, Any]
+
+class TransactionAdditionRequest(BaseModel):
+    """Human-created transaction added to a processed statement."""
+
+    transaction_date: str
+
+    description: str
+
+    debit: str | None = None
+
+    credit: str | None = None
+
+    balance: str | None = None
+
+    insert_after_transaction_index: int | None = Field(
+    default=None,
+    ge=0,
+    description=(
+        "Insert after this transaction index. "
+        "Use 0 to insert at the beginning. "
+        "If omitted, append to the end of the ledger."
+    ),
+)
+
+    reason: str | None = Field(
+        default=None,
+        max_length=500,
+        description=(
+            "Optional explanation for manually "
+            "adding the transaction."
+        ),
+    )
+
+    @model_validator(mode="after")
+    def validate_addition(
+        self,
+    ) -> "TransactionAdditionRequest":
+        if not self.transaction_date.strip():
+            raise ValueError(
+                "transaction_date cannot be empty."
+            )
+
+        if not self.description.strip():
+            raise ValueError(
+                "description cannot be empty."
+            )
+
+        if (
+            self.debit is None
+            and self.credit is None
+        ):
+            raise ValueError(
+                "A transaction must contain either "
+                "debit or credit."
+            )
+
+        if (
+            self.debit is not None
+            and self.credit is not None
+        ):
+            raise ValueError(
+                "A transaction cannot contain both "
+                "debit and credit."
+            )
+
+        return self
+
+
+class TransactionAdditionResponse(BaseModel):
+    """Response returned after a manual transaction is persisted."""
+
+    statement_id: str
+
+    transaction_index: int
+
+    processing_status: str
+
+    reconciliation_status: str | None
+
+    transaction: dict[str, Any]
+
+    reconciliation: dict[str, Any]

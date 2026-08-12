@@ -18,12 +18,14 @@ import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import styles from "@/components/statement-workspace.module.css";
 import {
+  addStatementTransaction,
   correctStatementTransaction,
   getStoredStatementResult,
 } from "@/lib/api";
 import type {
   StatementProcessingResponse,
   StatementTransaction,
+  TransactionAdditionRequest,
   TransactionCorrectionRequest,
 } from "@/lib/api";
 
@@ -838,36 +840,6 @@ export function StatementWorkspace({
     });
   }
 
-  function saveLocalTransaction(
-    updated: EditableTransaction,
-  ): void {
-    setTransactions((current) => {
-      const alreadyExists =
-        current.some(
-          (transaction) =>
-            transaction.id ===
-            updated.id,
-        );
-
-      if (!alreadyExists) {
-        return [
-          updated,
-          ...current,
-        ];
-      }
-
-      return current.map(
-        (transaction) =>
-          transaction.id ===
-          updated.id
-            ? updated
-            : transaction,
-      );
-    });
-
-    setEditingTransaction(null);
-  }
-
   async function saveTransaction(
     updated: EditableTransaction,
   ): Promise<void> {
@@ -877,8 +849,98 @@ export function StatementWorkspace({
       return;
     }
 
-    if (updated.transactionIndex === null) {
-      saveLocalTransaction(updated);
+    const isNewTransaction =
+      updated.transactionIndex === null;
+
+    if (isNewTransaction) {
+      const transactionDate =
+        updated.date.trim();
+
+      const description =
+        updated.description.trim();
+
+      const debit =
+        updated.debit.trim();
+
+      const credit =
+        updated.credit.trim();
+
+      const balance =
+        updated.balance.trim();
+
+      if (!transactionDate) {
+        window.alert(
+          "Enter a transaction date before saving.",
+        );
+        return;
+      }
+
+      if (!description) {
+        window.alert(
+          "Enter a transaction description before saving.",
+        );
+        return;
+      }
+
+      if (!debit && !credit) {
+        window.alert(
+          "Enter either a debit or credit amount before saving.",
+        );
+        return;
+      }
+
+      if (debit && credit) {
+        window.alert(
+          "A transaction cannot contain both debit and credit.",
+        );
+        return;
+      }
+
+      const addition:
+        TransactionAdditionRequest = {
+          transaction_date:
+            transactionDate,
+          description,
+          debit:
+            debit || null,
+          credit:
+            credit || null,
+          balance:
+            balance || null,
+          reason:
+            "Added in Recon review workspace.",
+        };
+
+      setIsSavingTransaction(true);
+
+      try {
+        await addStatementTransaction(
+          currentResponse.statement_id,
+          addition,
+        );
+
+        const refreshed =
+          await getStoredStatementResult(
+            currentResponse.statement_id,
+          );
+
+        setCurrentResponse(refreshed);
+        setTransactions(
+          normalizeTransactions(
+            refreshed.result ?? {},
+          ),
+        );
+        setEditingTransaction(null);
+      } catch (error) {
+        window.alert(
+          error instanceof Error
+            ? error.message
+            : "The transaction could not be added.",
+        );
+      } finally {
+        setIsSavingTransaction(false);
+      }
+
       return;
     }
 
@@ -932,7 +994,7 @@ export function StatementWorkspace({
     try {
       await correctStatementTransaction(
         currentResponse.statement_id,
-        updated.transactionIndex,
+        updated.transactionIndex as number,
         correction,
       );
 
@@ -962,6 +1024,16 @@ export function StatementWorkspace({
   function openPdfPreview(
     transaction?: EditableTransaction,
   ): void {
+    if (
+      transaction?.source.extraction_method ===
+      "manual"
+    ) {
+      window.alert(
+        "This transaction was added manually and has no PDF source evidence.",
+      );
+      return;
+    }
+
     setSelectedTransaction(
       transaction ?? null,
     );
@@ -1370,6 +1442,9 @@ function TransactionEditor({
   onCancel,
   onSave,
 }: TransactionEditorProps) {
+  const isNewTransaction =
+    transaction.transactionIndex === null;
+
   const [
     draft,
     setDraft,
@@ -1425,7 +1500,9 @@ function TransactionEditor({
             </span>
 
             <h2>
-              Edit financial row
+              {isNewTransaction
+                ? "Add financial row"
+                : "Edit financial row"}
             </h2>
           </div>
 
@@ -1563,7 +1640,9 @@ function TransactionEditor({
           >
             {saving
               ? "Saving..."
-              : "Save transaction"}
+              : isNewTransaction
+                ? "Add transaction"
+                : "Save transaction"}
           </button>
         </footer>
       </section>

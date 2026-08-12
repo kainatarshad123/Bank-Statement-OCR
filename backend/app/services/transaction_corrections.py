@@ -9,6 +9,7 @@ from typing import Any
 from uuid import uuid4
 
 from backend.app.schemas.corrections import (
+    TransactionAdditionRequest,
     TransactionCorrectionRequest,
 )
 from experiments.reconciliation.reconcile_statement import (
@@ -601,6 +602,202 @@ def _merge_reconciliation_warnings(
 
     return merged
 
+def _build_manual_transaction_source() -> TransactionSource:
+    """Create explicit provenance for a reviewer-added transaction."""
+
+    return TransactionSource(
+        page_number=0,
+        bounding_box={
+            "x0": 0.0,
+            "y0": 0.0,
+            "x1": 0.0,
+            "y1": 0.0,
+            "page_width": 0.0,
+            "page_height": 0.0,
+            "coordinate_origin": "manual",
+        },
+        extraction_method="manual",
+        source_text="Manually added by reviewer.",
+        confidence=1.0,
+    )
+
+
+def _reindex_transactions(
+    transactions: list[Any],
+) -> None:
+    """Assign canonical one-based indexes using ledger order."""
+
+    for transaction_index, transaction in enumerate(
+        transactions,
+        start=1,
+    ):
+        if not isinstance(transaction, dict):
+            raise ValueError(
+                "Stored transaction data has an invalid structure."
+            )
+
+        transaction["transaction_index"] = transaction_index
+
+
+def _shift_correction_history_after_insertion(
+    statement_result: dict[str, Any],
+    *,
+    inserted_transaction_index: int,
+) -> None:
+    """
+    Keep historical transaction references aligned after an insertion.
+
+    Existing transactions at or after the inserted index move forward
+    by one position.
+    """
+
+    correction_history = statement_result.get(
+        "correction_history"
+    )
+
+    if not isinstance(correction_history, list):
+        return
+
+    for history_entry in correction_history:
+        if not isinstance(history_entry, dict):
+            continue
+
+        history_index = history_entry.get(
+            "transaction_index"
+        )
+
+        if (
+            isinstance(history_index, int)
+            and history_index >= inserted_transaction_index
+        ):
+            history_entry["transaction_index"] = (
+                history_index + 1
+            )
+
+
+def _reconcile_mutated_statement(
+    statement_result: dict[str, Any],
+    transactions: list[Any],
+) -> tuple[dict[str, Any], str]:
+    """Rerun canonical reconciliation after a ledger mutation."""
+
+    normalized_transactions = [
+        _normalized_transaction_from_dict(
+            transaction
+        )
+        for transaction in transactions
+        if isinstance(transaction, dict)
+    ]
+
+    if len(normalized_transactions) != len(
+        transactions
+    ):
+        raise ValueError(
+            "Stored transaction data has an invalid structure."
+        )
+
+    metadata = statement_result.get(
+        "metadata"
+    )
+
+    if not isinstance(metadata, dict):
+        raise LookupError(
+            "Stored statement metadata is unavailable."
+        )
+
+    opening_balance = _metadata_value(
+        metadata,
+        "opening_balance",
+    )
+
+    closing_balance = _metadata_value(
+        metadata,
+        "closing_balance",
+    )
+
+    currency = _metadata_value(
+        metadata,
+        "currency",
+    )
+
+    previous_reconciliation = statement_result.get(
+        "reconciliation"
+    )
+
+    if not isinstance(
+        previous_reconciliation,
+        dict,
+    ):
+        previous_reconciliation = {}
+
+    reconciliation = reconcile_statement_totals(
+        normalized_transactions,
+        opening_balance=opening_balance,
+        closing_balance=closing_balance,
+        currency=(
+            str(currency)
+            if currency is not None
+            else None
+        ),
+    )
+
+    reconciliation_data = (
+        _apply_statement_level_reconciliation(
+            reconciliation.as_dict()
+        )
+    )
+
+    existing_warnings = (
+        statement_result.get(
+            "warnings"
+        )
+        or []
+    )
+
+    statement_result["warnings"] = (
+        _merge_reconciliation_warnings(
+            existing_warnings,
+            previous_reconciliation,
+            reconciliation_data,
+        )
+    )
+
+    processing_status = determine_processing_status(
+        metadata,
+        {
+            "reconciliation": reconciliation_data,
+        },
+        statement_result["warnings"],
+    )
+
+    statement_result["transactions"] = transactions
+
+    statement_result["transaction_count"] = len(
+        transactions
+    )
+
+    statement_result["reconciliation"] = (
+        reconciliation_data
+    )
+
+    statement_result["is_reconciled"] = (
+        reconciliation_data.get("status")
+        == "reconciled"
+    )
+
+    statement_result["processing_status"] = (
+        processing_status
+    )
+
+    statement_result["requires_review"] = (
+        processing_status == "review_required"
+    )
+
+    return (
+        reconciliation_data,
+        processing_status,
+    )
+
 
 def apply_transaction_correction(
     *,
@@ -875,4 +1072,323 @@ def apply_transaction_correction(
         updated_response,
         corrected_transaction,
         corrected_fields,
+    )
+
+def apply_transaction_addition(
+    *,
+    statement_id: str,
+    stored_response: dict[str, Any],
+    addition: TransactionAdditionRequest,
+) -> tuple[
+    dict[str, Any],
+    dict[str, Any],
+]:
+    """
+    Add one reviewer-created canonical transaction.
+
+    The transaction receives explicit manual provenance, is inserted
+    into canonical ledger order, and the entire statement is reconciled
+    again before the result is returned.
+    """
+
+    updated_response = deepcopy(
+        stored_response
+    )
+
+    statement_result = updated_response.get(
+        "result"
+    )
+
+    if not isinstance(
+        statement_result,
+        dict,
+    ):
+        raise LookupError(
+            "Processed statement result is unavailable."
+        )
+
+    transactions = statement_result.get(
+        "transactions"
+    )
+
+    if not isinstance(
+        transactions,
+        list,
+    ):
+        raise LookupError(
+            "Stored statement transactions are unavailable."
+        )
+
+    metadata = statement_result.get(
+        "metadata"
+    )
+
+    if not isinstance(metadata, dict):
+        raise LookupError(
+            "Stored statement metadata is unavailable."
+        )
+
+    transaction_date = _validate_transaction_date(
+        addition.transaction_date
+    )
+
+    if transaction_date is None:
+        raise ValueError(
+            "transaction_date is required."
+        )
+
+    description = addition.description.strip()
+
+    if not description:
+        raise ValueError(
+            "description cannot be empty."
+        )
+
+    debit = _decimal_value(
+        addition.debit,
+        field_name="debit",
+        allow_negative=False,
+    )
+
+    credit = _decimal_value(
+        addition.credit,
+        field_name="credit",
+        allow_negative=False,
+    )
+
+    if debit is not None and credit is not None:
+        raise ValueError(
+            "A transaction cannot contain both debit and credit."
+        )
+
+    if debit is None and credit is None:
+        raise ValueError(
+            "A transaction must contain either debit or credit."
+        )
+
+    balance = _decimal_value(
+        addition.balance,
+        field_name="balance",
+    )
+
+    if debit is not None:
+        transaction_type = "debit"
+        amount = debit
+    else:
+        transaction_type = "credit"
+        amount = credit
+
+    currency_value = _metadata_value(
+        metadata,
+        "currency",
+    )
+
+    currency = (
+        str(currency_value)
+        if currency_value is not None
+        else None
+    )
+
+    insertion_position = len(
+        transactions
+    )
+
+    inserted_transaction_index = len(
+        transactions
+    ) + 1
+
+    if (
+        addition.insert_after_transaction_index
+        is not None
+    ):
+        anchor_index = (
+            addition.insert_after_transaction_index
+        )
+
+        if anchor_index == 0:
+            insertion_position = 0
+            inserted_transaction_index = 1
+
+        else:
+            anchor_position: int | None = None
+
+            for position, transaction in enumerate(
+                transactions
+            ):
+                if not isinstance(
+                    transaction,
+                    dict,
+                ):
+                    raise ValueError(
+                        "Stored transaction data has "
+                        "an invalid structure."
+                    )
+
+                if (
+                    transaction.get(
+                        "transaction_index"
+                    )
+                    == anchor_index
+                ):
+                    anchor_position = position
+                    break
+
+            if anchor_position is None:
+                raise LookupError(
+                    "Insertion anchor transaction was not found."
+                )
+
+            insertion_position = anchor_position + 1
+            inserted_transaction_index = (
+                anchor_index + 1
+            )
+
+        _shift_correction_history_after_insertion(
+            statement_result,
+            inserted_transaction_index=(
+                inserted_transaction_index
+            ),
+        )
+
+    source = _build_manual_transaction_source()
+
+    added_transaction: dict[str, Any] = {
+        "transaction_index": (
+            inserted_transaction_index
+        ),
+        "transaction_date": transaction_date,
+        "description": description,
+        "transaction_type": transaction_type,
+        "amount": _money_string(amount),
+        "debit": _money_string(debit),
+        "credit": _money_string(credit),
+        "balance": _money_string(balance),
+        "currency": currency,
+        "source": source.as_dict(),
+        "raw_date": None,
+        "raw_description": None,
+        "raw_amount": None,
+        "confidence": 1.0,
+        "status": "review_required",
+        "warnings": [],
+    }
+
+    added_transaction = (
+        _revalidate_corrected_transaction(
+            added_transaction
+        )
+    )
+
+    transactions.insert(
+        insertion_position,
+        added_transaction,
+    )
+
+    _reindex_transactions(
+        transactions
+    )
+
+    added_transaction = transactions[
+        insertion_position
+    ]
+
+    (
+        reconciliation_data,
+        processing_status,
+    ) = _reconcile_mutated_statement(
+        statement_result,
+        transactions,
+    )
+
+    added_transaction_index = int(
+        added_transaction[
+            "transaction_index"
+        ]
+    )
+
+    corrected_fields = [
+        "transaction_date",
+        "description",
+    ]
+
+    if debit is not None:
+        corrected_fields.append(
+            "debit"
+        )
+
+    if credit is not None:
+        corrected_fields.append(
+            "credit"
+        )
+
+    if balance is not None:
+        corrected_fields.append(
+            "balance"
+        )
+
+    changes = {
+        field_name: {
+            "original_value": None,
+            "corrected_value": (
+                added_transaction.get(
+                    field_name
+                )
+            ),
+        }
+        for field_name in corrected_fields
+    }
+
+    correction_history = statement_result.get(
+        "correction_history"
+    )
+
+    if not isinstance(
+        correction_history,
+        list,
+    ):
+        correction_history = []
+
+    correction_history.append(
+        {
+            "correction_id": str(
+                uuid4()
+            ),
+            "operation": "add",
+            "transaction_index": (
+                added_transaction_index
+            ),
+            "corrected_fields": corrected_fields,
+            "changes": changes,
+            "insert_after_transaction_index": (
+                addition.insert_after_transaction_index
+            ),
+            "reason": (
+                addition.reason.strip()
+                if addition.reason
+                and addition.reason.strip()
+                else None
+            ),
+            "corrected_at": (
+                datetime.now(UTC).isoformat()
+            ),
+        }
+    )
+
+    statement_result[
+        "correction_history"
+    ] = correction_history
+
+    updated_response[
+        "processing_status"
+    ] = processing_status
+
+    updated_response["succeeded"] = True
+
+    updated_response["warnings"] = list(
+        statement_result["warnings"]
+    )
+
+    return (
+        updated_response,
+        added_transaction,
     )

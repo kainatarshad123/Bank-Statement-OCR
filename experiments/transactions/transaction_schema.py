@@ -27,6 +27,9 @@ class TransactionSource:
 
     The bounding box uses the same top-left coordinate system produced by
     the native-PDF and OCR pipelines.
+
+    Manual transactions use page_number=0 and coordinate_origin="manual"
+    because they do not correspond to a real PDF/OCR source location.
     """
 
     page_number: int
@@ -36,7 +39,14 @@ class TransactionSource:
     confidence: float
 
     def __post_init__(self) -> None:
-        if self.page_number < 1:
+        is_manual = self.extraction_method == "manual"
+
+        if is_manual:
+            if self.page_number != 0:
+                raise ValueError(
+                    "Manual transaction source page_number must be 0."
+                )
+        elif self.page_number < 1:
             raise ValueError(
                 "Transaction source page_number must be at least 1."
             )
@@ -68,6 +78,17 @@ class TransactionSource:
                 "Transaction bounding box is missing: "
                 + ", ".join(sorted(missing))
             )
+
+        if is_manual:
+            coordinate_origin = self.bounding_box.get(
+                "coordinate_origin"
+            )
+
+            if coordinate_origin != "manual":
+                raise ValueError(
+                    "Manual transaction source must use "
+                    "coordinate_origin='manual'."
+                )
 
     def as_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -132,17 +153,26 @@ class NormalizedTransaction:
                 "Transaction confidence must be between 0.0 and 1.0."
             )
 
-        if self.debit is not None and self.credit is not None:
+        if (
+            self.debit is not None
+            and self.credit is not None
+        ):
             raise ValueError(
                 "A transaction cannot contain both debit and credit."
             )
 
-        if self.transaction_type == "debit" and self.credit is not None:
+        if (
+            self.transaction_type == "debit"
+            and self.credit is not None
+        ):
             raise ValueError(
                 "Debit transactions cannot contain a credit value."
             )
 
-        if self.transaction_type == "credit" and self.debit is not None:
+        if (
+            self.transaction_type == "credit"
+            and self.debit is not None
+        ):
             raise ValueError(
                 "Credit transactions cannot contain a debit value."
             )
@@ -153,18 +183,31 @@ class NormalizedTransaction:
             "transaction_date": self.transaction_date,
             "description": self.description,
             "transaction_type": self.transaction_type,
-            "amount": self._decimal_to_string(self.amount),
-            "debit": self._decimal_to_string(self.debit),
-            "credit": self._decimal_to_string(self.credit),
-            "balance": self._decimal_to_string(self.balance),
+            "amount": self._decimal_to_string(
+                self.amount
+            ),
+            "debit": self._decimal_to_string(
+                self.debit
+            ),
+            "credit": self._decimal_to_string(
+                self.credit
+            ),
+            "balance": self._decimal_to_string(
+                self.balance
+            ),
             "currency": self.currency,
             "source": self.source.as_dict(),
             "raw_date": self.raw_date,
             "raw_description": self.raw_description,
             "raw_amount": self.raw_amount,
-            "confidence": round(self.confidence, 4),
+            "confidence": round(
+                self.confidence,
+                4,
+            ),
             "status": self.status,
-            "warnings": list(self.warnings),
+            "warnings": list(
+                self.warnings
+            ),
         }
 
     @staticmethod
@@ -174,4 +217,7 @@ class NormalizedTransaction:
         if value is None:
             return None
 
-        return format(value, "f")
+        return format(
+            value,
+            "f",
+        )
