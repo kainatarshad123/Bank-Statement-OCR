@@ -14,12 +14,17 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import styles from "@/components/statement-workspace.module.css";
+import {
+  correctStatementTransaction,
+  getStoredStatementResult,
+} from "@/lib/api";
 import type {
   StatementProcessingResponse,
   StatementTransaction,
+  TransactionCorrectionRequest,
 } from "@/lib/api";
 
 const PdfPreviewModal = dynamic(
@@ -51,6 +56,7 @@ interface TransactionSource {
 
 interface EditableTransaction {
   id: string;
+  transactionIndex: number | null;
   date: string;
   description: string;
   debit: string;
@@ -341,6 +347,26 @@ function normalizeTransactions(
             `transaction-${index + 1}`,
         ),
 
+        transactionIndex: (() => {
+          const value = findFirstValue(
+            record,
+            [
+              "transaction_index",
+              "sequence_number",
+            ],
+          );
+
+          const parsed =
+            typeof value === "number"
+              ? value
+              : Number(value);
+
+          return Number.isInteger(parsed) &&
+            parsed > 0
+            ? parsed
+            : null;
+        })(),
+
         date: displayText(
           findFirstValue(
             record,
@@ -350,7 +376,7 @@ function normalizeTransactions(
               "raw_date",
             ],
           ),
-          "—",
+          "",
         ),
 
         description: displayText(
@@ -391,7 +417,8 @@ function toPreviewTransaction(
 ): StatementTransaction {
   const previewPayload = {
     id: transaction.id,
-    transaction_index: transaction.id,
+    transaction_index:
+      transaction.transactionIndex ?? transaction.id,
     date: transaction.date,
     transaction_date: transaction.date,
     description:
@@ -465,15 +492,24 @@ export function StatementWorkspace({
   file,
   response,
 }: StatementWorkspaceProps) {
-  const result = useMemo(
-  () => response.result ?? {},
-  [response.result],
-);
+  const [
+    currentResponse,
+    setCurrentResponse,
+  ] = useState(response);
 
-const initialTransactions = useMemo(
-  () => normalizeTransactions(result),
-  [result],
-);
+  useEffect(() => {
+    setCurrentResponse(response);
+  }, [response]);
+
+  const result = useMemo(
+    () => currentResponse.result ?? {},
+    [currentResponse.result],
+  );
+
+  const initialTransactions = useMemo(
+    () => normalizeTransactions(result),
+    [result],
+  );
 
   const [
     transactions,
@@ -482,6 +518,10 @@ const initialTransactions = useMemo(
     useState<EditableTransaction[]>(
       initialTransactions,
     );
+
+  useEffect(() => {
+    setTransactions(initialTransactions);
+  }, [initialTransactions]);
 
   const [
     searchValue,
@@ -503,6 +543,11 @@ const initialTransactions = useMemo(
     useState<EditableTransaction | null>(
       null,
     );
+
+  const [
+    isSavingTransaction,
+    setIsSavingTransaction,
+  ] = useState(false);
 
   const [
     pdfPreviewOpen,
@@ -646,7 +691,7 @@ const initialTransactions = useMemo(
           "reconciliation_status",
         ],
       ),
-      response.processing_status,
+      currentResponse.processing_status,
     ).toLowerCase();
 
   const isReconciled =
@@ -658,8 +703,8 @@ const initialTransactions = useMemo(
     ) === true;
 
   const warnings =
-    response.warnings.length > 0
-      ? response.warnings
+    currentResponse.warnings.length > 0
+      ? currentResponse.warnings
       : (() => {
           const value =
             findFirstValue(
@@ -746,7 +791,7 @@ const initialTransactions = useMemo(
     downloadTextFile(
       JSON.stringify(
         {
-          ...response,
+          ...currentResponse,
           edited_transactions:
             transactions,
         },
@@ -775,6 +820,7 @@ const initialTransactions = useMemo(
   function createTransaction(): void {
     setEditingTransaction({
       id: `manual-${Date.now()}`,
+      transactionIndex: null,
       date: "",
       description: "",
       debit: "",
@@ -792,7 +838,7 @@ const initialTransactions = useMemo(
     });
   }
 
-  function saveTransaction(
+  function saveLocalTransaction(
     updated: EditableTransaction,
   ): void {
     setTransactions((current) => {
@@ -822,6 +868,97 @@ const initialTransactions = useMemo(
     setEditingTransaction(null);
   }
 
+  async function saveTransaction(
+    updated: EditableTransaction,
+  ): Promise<void> {
+    const original = editingTransaction;
+
+    if (!original) {
+      return;
+    }
+
+    if (updated.transactionIndex === null) {
+      saveLocalTransaction(updated);
+      return;
+    }
+
+    const correction:
+      TransactionCorrectionRequest = {};
+
+    if (updated.date !== original.date) {
+      correction.transaction_date =
+        updated.date.trim() || null;
+    }
+
+    if (
+      updated.description !==
+      original.description
+    ) {
+      correction.description =
+        updated.description.trim();
+    }
+
+    if (updated.debit !== original.debit) {
+      correction.debit =
+        updated.debit.trim() || null;
+    }
+
+    if (updated.credit !== original.credit) {
+      correction.credit =
+        updated.credit.trim() || null;
+    }
+
+    if (
+      updated.balance !== original.balance
+    ) {
+      correction.balance =
+        updated.balance.trim() || null;
+    }
+
+    if (
+      Object.keys(correction).length === 0
+    ) {
+      window.alert(
+        "Change at least one transaction field before saving.",
+      );
+      return;
+    }
+
+    correction.reason =
+      "Corrected in Recon review workspace.";
+
+    setIsSavingTransaction(true);
+
+    try {
+      await correctStatementTransaction(
+        currentResponse.statement_id,
+        updated.transactionIndex,
+        correction,
+      );
+
+      const refreshed =
+        await getStoredStatementResult(
+          currentResponse.statement_id,
+        );
+
+      setCurrentResponse(refreshed);
+      setTransactions(
+        normalizeTransactions(
+          refreshed.result ?? {},
+        ),
+      );
+      setEditingTransaction(null);
+    } catch (error) {
+      window.alert(
+        error instanceof Error
+          ? error.message
+          : "The transaction correction could not be saved.",
+      );
+    } finally {
+      setIsSavingTransaction(false);
+    }
+  }
+
   function openPdfPreview(
     transaction?: EditableTransaction,
   ): void {
@@ -849,13 +986,13 @@ const initialTransactions = useMemo(
         <div className={styles.headerActions}>
           <span
             className={
-              response.processing_status ===
+              currentResponse.processing_status ===
               "completed"
                 ? styles.statusCompleted
                 : styles.statusReview
             }
           >
-            {response.processing_status.replaceAll(
+            {currentResponse.processing_status.replaceAll(
               "_",
               " ",
             )}
@@ -1207,6 +1344,7 @@ const initialTransactions = useMemo(
       {editingTransaction && (
         <TransactionEditor
           transaction={editingTransaction}
+          saving={isSavingTransaction}
           onCancel={() =>
             setEditingTransaction(null)
           }
@@ -1219,14 +1357,16 @@ const initialTransactions = useMemo(
 
 interface TransactionEditorProps {
   transaction: EditableTransaction;
+  saving: boolean;
   onCancel: () => void;
   onSave: (
     transaction: EditableTransaction,
-  ) => void;
+  ) => void | Promise<void>;
 }
 
 function TransactionEditor({
   transaction,
+  saving,
   onCancel,
   onSave,
 }: TransactionEditorProps) {
@@ -1242,6 +1382,32 @@ function TransactionEditor({
       ...current,
       ...values,
     }));
+  }
+
+  function changeType(
+    nextType: "debit" | "credit",
+  ): void {
+    if (nextType === draft.type) {
+      return;
+    }
+
+    if (nextType === "credit") {
+      updateDraft({
+        type: "credit",
+        credit:
+          draft.credit || draft.debit,
+        debit: "",
+      });
+
+      return;
+    }
+
+    updateDraft({
+      type: "debit",
+      debit:
+        draft.debit || draft.credit,
+      credit: "",
+    });
   }
 
   return (
@@ -1266,6 +1432,7 @@ function TransactionEditor({
           <button
             type="button"
             onClick={onCancel}
+            disabled={saving}
             aria-label="Close editor"
           >
             <X size={20} />
@@ -1278,6 +1445,7 @@ function TransactionEditor({
 
             <input
               value={draft.date}
+              disabled={saving}
               onChange={(event) =>
                 updateDraft({
                   date:
@@ -1293,14 +1461,14 @@ function TransactionEditor({
             <select
               value={draft.type}
               onChange={(event) =>
-                updateDraft({
-                  type:
-                    event.target.value ===
+                changeType(
+                  event.target.value ===
                     "credit"
-                      ? "credit"
-                      : "debit",
-                })
+                    ? "credit"
+                    : "debit",
+                )
               }
+              disabled={saving}
             >
               <option value="debit">
                 Debit
@@ -1317,6 +1485,7 @@ function TransactionEditor({
 
             <textarea
               value={draft.description}
+              disabled={saving}
               onChange={(event) =>
                 updateDraft({
                   description:
@@ -1332,6 +1501,7 @@ function TransactionEditor({
             <input
               inputMode="decimal"
               value={draft.debit}
+              disabled={saving}
               onChange={(event) =>
                 updateDraft({
                   debit:
@@ -1347,6 +1517,7 @@ function TransactionEditor({
             <input
               inputMode="decimal"
               value={draft.credit}
+              disabled={saving}
               onChange={(event) =>
                 updateDraft({
                   credit:
@@ -1362,6 +1533,7 @@ function TransactionEditor({
             <input
               inputMode="decimal"
               value={draft.balance}
+              disabled={saving}
               onChange={(event) =>
                 updateDraft({
                   balance:
@@ -1376,6 +1548,7 @@ function TransactionEditor({
           <button
             type="button"
             onClick={onCancel}
+            disabled={saving}
           >
             Cancel
           </button>
@@ -1383,11 +1556,14 @@ function TransactionEditor({
           <button
             type="button"
             className={styles.saveButton}
-            onClick={() =>
-              onSave(draft)
-            }
+            disabled={saving}
+            onClick={() => {
+              void onSave(draft);
+            }}
           >
-            Save transaction
+            {saving
+              ? "Saving..."
+              : "Save transaction"}
           </button>
         </footer>
       </section>

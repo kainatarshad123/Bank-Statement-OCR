@@ -175,6 +175,25 @@ export interface StoredStatementResultResponse {
   result: Record<string, unknown>;
 }
 
+export interface TransactionCorrectionRequest {
+  transaction_date?: string | null;
+  description?: string | null;
+  debit?: string | null;
+  credit?: string | null;
+  balance?: string | null;
+  reason?: string | null;
+}
+
+export interface TransactionCorrectionResponse {
+  statement_id: string;
+  transaction_index: number;
+  corrected_fields: string[];
+  processing_status: string;
+  reconciliation_status: string | null;
+  transaction: Record<string, unknown>;
+  reconciliation: Record<string, unknown>;
+}
+
 function isRecord(
   value: unknown,
 ): value is Record<string, unknown> {
@@ -1618,6 +1637,33 @@ export async function getStoredStatementFile(
     },
   );
 }
+
+export async function correctStatementTransaction(
+  statementId: string,
+  transactionIndex: number,
+  correction: TransactionCorrectionRequest,
+): Promise<TransactionCorrectionResponse> {
+  const response = await fetch(
+    `${API_BASE_URL}/statements/${statementId}/transactions/${transactionIndex}`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(correction),
+    },
+  );
+
+  if (!response.ok) {
+    throw await parseError(
+      response,
+      "The transaction correction could not be saved.",
+    );
+  }
+
+  return response.json() as Promise<TransactionCorrectionResponse>;
+}
+
 
 export async function retryStoredStatement(
   statementId: string,
