@@ -20,6 +20,7 @@ import styles from "@/components/statement-workspace.module.css";
 import {
   addStatementTransaction,
   correctStatementTransaction,
+  deleteStatementTransaction,
   getStoredStatementResult,
 } from "@/lib/api";
 import type {
@@ -552,6 +553,11 @@ export function StatementWorkspace({
   ] = useState(false);
 
   const [
+    deletingTransactionId,
+    setDeletingTransactionId,
+  ] = useState<string | null>(null);
+
+  const [
     pdfPreviewOpen,
     setPdfPreviewOpen,
   ] = useState(false);
@@ -808,15 +814,83 @@ export function StatementWorkspace({
     );
   }
 
-  function removeTransaction(
-    id: string,
-  ): void {
-    setTransactions((current) =>
-      current.filter(
-        (transaction) =>
-          transaction.id !== id,
-      ),
+  async function removeTransaction(
+    transaction: EditableTransaction,
+  ): Promise<void> {
+    const transactionIndex =
+      transaction.transactionIndex;
+
+    if (transactionIndex === null) {
+      setTransactions((current) =>
+        current.filter(
+          (candidate) =>
+            candidate.id !== transaction.id,
+        ),
+      );
+
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Delete "${transaction.description}"?\n\n` +
+        "This will permanently remove the transaction " +
+        "from the processed statement and rerun reconciliation.",
     );
+
+    if (!confirmed) {
+      return;
+    }
+
+    setDeletingTransactionId(
+      transaction.id,
+    );
+
+    try {
+      await deleteStatementTransaction(
+        currentResponse.statement_id,
+        transactionIndex,
+        {
+          reason:
+            "Deleted in Recon review workspace.",
+        },
+      );
+
+      const refreshed =
+        await getStoredStatementResult(
+          currentResponse.statement_id,
+        );
+
+      setCurrentResponse(refreshed);
+
+      setTransactions(
+        normalizeTransactions(
+          refreshed.result ?? {},
+        ),
+      );
+
+      if (
+        selectedTransaction?.id ===
+        transaction.id
+      ) {
+        setSelectedTransaction(null);
+        setPdfPreviewOpen(false);
+      }
+
+      if (
+        editingTransaction?.id ===
+        transaction.id
+      ) {
+        setEditingTransaction(null);
+      }
+    } catch (error) {
+      window.alert(
+        error instanceof Error
+          ? error.message
+          : "The transaction could not be deleted.",
+      );
+    } finally {
+      setDeletingTransactionId(null);
+    }
   }
 
   function createTransaction(): void {
@@ -1377,12 +1451,21 @@ export function StatementWorkspace({
                           <button
                             type="button"
                             className={styles.deleteButton}
-                            onClick={() =>
-                              removeTransaction(
-                                transaction.id,
-                              )
+                            disabled={
+                              deletingTransactionId !==
+                              null
                             }
-                            aria-label="Delete transaction"
+                            onClick={() => {
+                              void removeTransaction(
+                                transaction,
+                              );
+                            }}
+                            aria-label={
+                              deletingTransactionId ===
+                              transaction.id
+                                ? "Deleting transaction"
+                                : "Delete transaction"
+                            }
                           >
                             <Trash2 size={17} />
                           </button>

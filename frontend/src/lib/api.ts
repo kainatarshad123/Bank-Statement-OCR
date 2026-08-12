@@ -213,6 +213,20 @@ export interface TransactionAdditionResponse {
   reconciliation: Record<string, unknown>;
 }
 
+export interface TransactionDeletionRequest {
+  reason?: string | null;
+}
+
+export interface TransactionDeletionResponse {
+  statement_id: string;
+  deleted_transaction_index: number;
+  remaining_transaction_count: number;
+  processing_status: string;
+  reconciliation_status: string | null;
+  deleted_transaction: Record<string, unknown>;
+  reconciliation: Record<string, unknown>;
+}
+
 function isRecord(
   value: unknown,
 ): value is Record<string, unknown> {
@@ -1712,6 +1726,33 @@ export async function correctStatementTransaction(
   }
 
   return response.json() as Promise<TransactionCorrectionResponse>;
+}
+
+
+export async function deleteStatementTransaction(
+  statementId: string,
+  transactionIndex: number,
+  deletion: TransactionDeletionRequest = {},
+): Promise<TransactionDeletionResponse> {
+  const response = await fetch(
+    `${API_BASE_URL}/statements/${statementId}/transactions/${transactionIndex}`,
+    {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(deletion),
+    },
+  );
+
+  if (!response.ok) {
+    throw await parseError(
+      response,
+      "The transaction could not be deleted.",
+    );
+  }
+
+  return response.json() as Promise<TransactionDeletionResponse>;
 }
 
 

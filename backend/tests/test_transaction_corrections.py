@@ -7,10 +7,12 @@ import pytest
 from backend.app.schemas.corrections import (
     TransactionAdditionRequest,
     TransactionCorrectionRequest,
+    TransactionDeletionRequest,
 )
 from backend.app.services.transaction_corrections import (
     apply_transaction_addition,
     apply_transaction_correction,
+    apply_transaction_deletion,
 )
 
 
@@ -837,3 +839,327 @@ def test_add_transaction_reruns_reconciliation() -> None:
         updated["processing_status"]
         == "review_required"
     )
+
+def test_delete_transaction_removes_row_and_reindexes() -> None:
+    stored = _stored_response()
+
+    original_first_source = deepcopy(
+        stored["result"]["transactions"][0]["source"]
+    )
+
+    deletion = TransactionDeletionRequest(
+        reason="Duplicate transaction.",
+    )
+
+    (
+        updated,
+        deleted_transaction,
+    ) = apply_transaction_deletion(
+        statement_id="statement-123",
+        stored_response=stored,
+        transaction_index=1,
+        deletion=deletion,
+    )
+
+    result = updated["result"]
+    transactions = result["transactions"]
+
+    assert (
+        deleted_transaction["transaction_index"]
+        == 1
+    )
+
+    assert (
+        deleted_transaction["description"]
+        == "Utility payment"
+    )
+
+    assert (
+        deleted_transaction["source"]
+        == original_first_source
+    )
+
+    assert len(transactions) == 1
+    assert result["transaction_count"] == 1
+
+    assert (
+        transactions[0]["transaction_index"]
+        == 1
+    )
+
+    assert (
+        transactions[0]["description"]
+        == "Refund"
+    )
+
+    assert (
+        stored["result"]["transaction_count"]
+        == 2
+    )
+
+    assert len(
+        stored["result"]["transactions"]
+    ) == 2
+
+
+def test_delete_transaction_repairs_existing_history_indexes() -> None:
+    stored = _stored_response()
+
+    stored["result"]["correction_history"] = [
+        {
+            "correction_id": "deleted-row-history",
+            "operation": "edit",
+            "transaction_index": 1,
+            "corrected_fields": [
+                "description"
+            ],
+            "changes": {},
+            "reason": None,
+            "corrected_at": (
+                "2026-08-12T00:00:00+00:00"
+            ),
+        },
+        {
+            "correction_id": "later-row-history",
+            "operation": "edit",
+            "transaction_index": 2,
+            "corrected_fields": [
+                "balance"
+            ],
+            "changes": {},
+            "reason": None,
+            "corrected_at": (
+                "2026-08-12T00:01:00+00:00"
+            ),
+        },
+    ]
+
+    deletion = TransactionDeletionRequest()
+
+    (
+        updated,
+        _,
+    ) = apply_transaction_deletion(
+        statement_id="statement-123",
+        stored_response=stored,
+        transaction_index=1,
+        deletion=deletion,
+    )
+
+    history = updated[
+        "result"
+    ]["correction_history"]
+
+    deleted_row_history = history[0]
+    later_row_history = history[1]
+
+    assert (
+        deleted_row_history["correction_id"]
+        == "deleted-row-history"
+    )
+
+    assert (
+        deleted_row_history["transaction_index"]
+        is None
+    )
+
+    assert (
+        deleted_row_history[
+            "deleted_transaction_index"
+        ]
+        == 1
+    )
+
+    assert (
+        deleted_row_history[
+            "transaction_deleted"
+        ]
+        is True
+    )
+
+    assert (
+        later_row_history["correction_id"]
+        == "later-row-history"
+    )
+
+    assert (
+        later_row_history["transaction_index"]
+        == 1
+    )
+
+
+def test_delete_transaction_writes_audit_record() -> None:
+    stored = _stored_response()
+
+    deletion = TransactionDeletionRequest(
+        reason="Reviewer confirmed duplicate.",
+    )
+
+    (
+        updated,
+        deleted_transaction,
+    ) = apply_transaction_deletion(
+        statement_id="statement-123",
+        stored_response=stored,
+        transaction_index=2,
+        deletion=deletion,
+    )
+
+    history = updated[
+        "result"
+    ]["correction_history"]
+
+    assert len(history) == 1
+
+    audit = history[0]
+
+    assert audit["operation"] == "delete"
+
+    assert (
+        audit["transaction_index"]
+        is None
+    )
+
+    assert (
+        audit["deleted_transaction_index"]
+        == 2
+    )
+
+    assert (
+        audit["deleted_transaction"]
+        == deleted_transaction
+    )
+
+    assert (
+        audit["deleted_transaction"][
+            "description"
+        ]
+        == "Refund"
+    )
+
+    assert (
+        audit["reason"]
+        == "Reviewer confirmed duplicate."
+    )
+
+    assert isinstance(
+        audit["correction_id"],
+        str,
+    )
+
+    assert audit["correction_id"]
+
+    assert isinstance(
+        audit["corrected_at"],
+        str,
+    )
+
+    assert audit["corrected_at"]
+
+
+def test_delete_transaction_reruns_reconciliation() -> None:
+    stored = _stored_response()
+
+    stored["result"]["transactions"][0][
+        "balance"
+    ] = "850.00"
+
+    stored["result"]["metadata"][
+        "closing_balance"
+    ] = {
+        "value": "850.00",
+    }
+
+    stored["result"]["reconciliation"] = {
+        "status": "not_reconciled",
+        "warnings": [
+            "statement_closing_balance_mismatch",
+        ],
+    }
+
+    stored["result"]["is_reconciled"] = False
+    stored["result"]["requires_review"] = True
+
+    stored["result"]["processing_status"] = (
+        "review_required"
+    )
+
+    stored["processing_status"] = (
+        "review_required"
+    )
+
+    deletion = TransactionDeletionRequest(
+        reason="Refund row was duplicated by OCR.",
+    )
+
+    (
+        updated,
+        _,
+    ) = apply_transaction_deletion(
+        statement_id="statement-123",
+        stored_response=stored,
+        transaction_index=2,
+        deletion=deletion,
+    )
+
+    result = updated["result"]
+
+    assert (
+        result["reconciliation"]["status"]
+        == "reconciled"
+    )
+
+    assert result["is_reconciled"] is True
+
+    assert (
+        result["processing_status"]
+        == "completed"
+    )
+
+    assert result["requires_review"] is False
+
+    assert (
+        updated["processing_status"]
+        == "completed"
+    )
+
+    assert (
+        "statement_closing_balance_mismatch"
+        not in result["warnings"]
+    )
+
+
+def test_delete_missing_transaction_raises_lookup_error() -> None:
+    stored = _stored_response()
+
+    deletion = TransactionDeletionRequest()
+
+    with pytest.raises(
+        LookupError,
+        match="Transaction was not found",
+    ):
+        apply_transaction_deletion(
+            statement_id="statement-123",
+            stored_response=stored,
+            transaction_index=999,
+            deletion=deletion,
+        )
+
+
+def test_delete_transaction_rejects_invalid_index() -> None:
+    stored = _stored_response()
+
+    deletion = TransactionDeletionRequest()
+
+    with pytest.raises(
+        ValueError,
+        match=(
+            "transaction_index must be at least 1"
+        ),
+    ):
+        apply_transaction_deletion(
+            statement_id="statement-123",
+            stored_response=stored,
+            transaction_index=0,
+            deletion=deletion,
+        )

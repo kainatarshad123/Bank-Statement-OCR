@@ -26,7 +26,9 @@ class TransactionCorrectionRequest(BaseModel):
     reason: str | None = Field(
         default=None,
         max_length=500,
-        description="Optional explanation for the manual correction.",
+        description=(
+            "Optional explanation for the manual correction."
+        ),
     )
 
     @model_validator(mode="after")
@@ -86,6 +88,7 @@ class TransactionCorrectionResponse(BaseModel):
     transaction: dict[str, Any]
     reconciliation: dict[str, Any]
 
+
 class TransactionAdditionRequest(BaseModel):
     """Human-created transaction added to a processed statement."""
 
@@ -100,14 +103,14 @@ class TransactionAdditionRequest(BaseModel):
     balance: str | None = None
 
     insert_after_transaction_index: int | None = Field(
-    default=None,
-    ge=0,
-    description=(
-        "Insert after this transaction index. "
-        "Use 0 to insert at the beginning. "
-        "If omitted, append to the end of the ledger."
-    ),
-)
+        default=None,
+        ge=0,
+        description=(
+            "Insert after this transaction index. "
+            "Use 0 to insert at the beginning. "
+            "If omitted, append to the end of the ledger."
+        ),
+    )
 
     reason: str | None = Field(
         default=None,
@@ -165,5 +168,36 @@ class TransactionAdditionResponse(BaseModel):
     reconciliation_status: str | None
 
     transaction: dict[str, Any]
+
+    reconciliation: dict[str, Any]
+
+
+class TransactionDeletionRequest(BaseModel):
+    """Optional reviewer context for deleting one transaction."""
+
+    reason: str | None = Field(
+        default=None,
+        max_length=500,
+        description=(
+            "Optional explanation for manually "
+            "deleting the transaction."
+        ),
+    )
+
+
+class TransactionDeletionResponse(BaseModel):
+    """Response returned after a transaction deletion is persisted."""
+
+    statement_id: str
+
+    deleted_transaction_index: int
+
+    remaining_transaction_count: int
+
+    processing_status: str
+
+    reconciliation_status: str | None
+
+    deleted_transaction: dict[str, Any]
 
     reconciliation: dict[str, Any]

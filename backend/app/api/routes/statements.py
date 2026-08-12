@@ -39,6 +39,8 @@ from backend.app.schemas.corrections import (
     TransactionAdditionResponse,
     TransactionCorrectionRequest,
     TransactionCorrectionResponse,
+    TransactionDeletionRequest,
+    TransactionDeletionResponse,
 )
 from backend.app.services.file_storage import (
     delete_stored_pdf,
@@ -65,6 +67,7 @@ from backend.app.services.statement_processing import (
 from backend.app.services.transaction_corrections import (
     apply_transaction_addition,
     apply_transaction_correction,
+    apply_transaction_deletion,
 )
 
 router = APIRouter(
@@ -985,6 +988,169 @@ def correct_statement_transaction(
         transaction=corrected_transaction,
         reconciliation=reconciliation,
     )
+
+@router.delete(
+    "/{statement_id}/transactions/{transaction_index}",
+    response_model=TransactionDeletionResponse,
+    tags=["Statement Review"],
+)
+def delete_statement_transaction(
+    statement_id: str,
+    transaction_index: int,
+    deletion: TransactionDeletionRequest,
+) -> TransactionDeletionResponse:
+    """Delete one transaction and rerun statement reconciliation."""
+
+    if transaction_index < 1:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="transaction_index must be at least 1.",
+        )
+
+    with SessionLocal() as database:
+        record = get_statement_record(
+            database,
+            statement_id,
+        )
+
+        if record is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Statement not found.",
+            )
+
+        stored_response = load_database_result(
+            record
+        )
+
+    if stored_response is None:
+        stored_response = load_statement_result(
+            statement_id
+        )
+
+    if stored_response is None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=(
+                "The statement has not been processed yet."
+            ),
+        )
+
+    try:
+        (
+            updated_response,
+            deleted_transaction,
+        ) = apply_transaction_deletion(
+            statement_id=statement_id,
+            stored_response=stored_response,
+            transaction_index=transaction_index,
+            deletion=deletion,
+        )
+
+    except LookupError as exc:
+        error_message = str(exc)
+
+        if error_message == "Transaction was not found.":
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=error_message,
+            ) from exc
+
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=error_message,
+        ) from exc
+
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(exc),
+        ) from exc
+
+    _persist_processing_response(
+        statement_id,
+        updated_response,
+    )
+
+    processing_status = str(
+        updated_response.get(
+            "processing_status",
+            "review_required",
+        )
+    )
+
+    job = get_processing_job(statement_id)
+
+    if job is None:
+        create_processing_job(statement_id)
+
+    update_processing_job(
+        statement_id,
+        status=processing_status,
+    )
+
+    statement_result = updated_response.get(
+        "result"
+    )
+
+    if not isinstance(statement_result, dict):
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=(
+                "Updated statement result has "
+                "an invalid structure."
+            ),
+        )
+
+    reconciliation = statement_result.get(
+        "reconciliation"
+    )
+
+    if not isinstance(reconciliation, dict):
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=(
+                "Updated reconciliation result "
+                "is unavailable."
+            ),
+        )
+
+    remaining_transaction_count = statement_result.get(
+        "transaction_count"
+    )
+
+    if not isinstance(
+        remaining_transaction_count,
+        int,
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=(
+                "Remaining transaction count "
+                "is unavailable."
+            ),
+        )
+
+    reconciliation_status = reconciliation.get(
+        "status"
+    )
+
+    return TransactionDeletionResponse(
+        statement_id=statement_id,
+        deleted_transaction_index=transaction_index,
+        remaining_transaction_count=(
+            remaining_transaction_count
+        ),
+        processing_status=processing_status,
+        reconciliation_status=(
+            str(reconciliation_status)
+            if reconciliation_status is not None
+            else None
+        ),
+        deleted_transaction=deleted_transaction,
+        reconciliation=reconciliation,
+    )
+
 
 @router.delete(
     "",

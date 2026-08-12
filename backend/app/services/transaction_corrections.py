@@ -11,6 +11,7 @@ from uuid import uuid4
 from backend.app.schemas.corrections import (
     TransactionAdditionRequest,
     TransactionCorrectionRequest,
+    TransactionDeletionRequest,
 )
 from experiments.reconciliation.reconcile_statement import (
     _apply_statement_level_reconciliation,
@@ -672,6 +673,51 @@ def _shift_correction_history_after_insertion(
         ):
             history_entry["transaction_index"] = (
                 history_index + 1
+            )
+
+
+def _shift_correction_history_after_deletion(
+    statement_result: dict[str, Any],
+    *,
+    deleted_transaction_index: int,
+) -> None:
+    """
+    Keep historical transaction references truthful after a deletion.
+
+    Entries for transactions after the deleted row shift backward by one.
+    Entries that belonged to the deleted row are detached from the live
+    ledger index and retain the deleted index explicitly for audit purposes.
+    """
+
+    correction_history = statement_result.get(
+        "correction_history"
+    )
+
+    if not isinstance(correction_history, list):
+        return
+
+    for history_entry in correction_history:
+        if not isinstance(history_entry, dict):
+            continue
+
+        history_index = history_entry.get(
+            "transaction_index"
+        )
+
+        if not isinstance(history_index, int):
+            continue
+
+        if history_index == deleted_transaction_index:
+            history_entry["transaction_index"] = None
+            history_entry["deleted_transaction_index"] = (
+                deleted_transaction_index
+            )
+            history_entry["transaction_deleted"] = True
+            continue
+
+        if history_index > deleted_transaction_index:
+            history_entry["transaction_index"] = (
+                history_index - 1
             )
 
 
@@ -1392,3 +1438,163 @@ def apply_transaction_addition(
         updated_response,
         added_transaction,
     )
+
+def apply_transaction_deletion(
+    *,
+    statement_id: str,
+    stored_response: dict[str, Any],
+    transaction_index: int,
+    deletion: TransactionDeletionRequest,
+) -> tuple[
+    dict[str, Any],
+    dict[str, Any],
+]:
+    """
+    Delete one canonical transaction and rerun statement reconciliation.
+
+    The deleted row is preserved inside the audit record, remaining ledger
+    rows are reindexed, historical transaction references are repaired, and
+    the updated canonical statement is returned for persistence.
+    """
+
+    if transaction_index < 1:
+        raise ValueError(
+            "transaction_index must be at least 1."
+        )
+
+    updated_response = deepcopy(
+        stored_response
+    )
+
+    statement_result = updated_response.get(
+        "result"
+    )
+
+    if not isinstance(
+        statement_result,
+        dict,
+    ):
+        raise LookupError(
+            "Processed statement result is unavailable."
+        )
+
+    transactions = statement_result.get(
+        "transactions"
+    )
+
+    if not isinstance(
+        transactions,
+        list,
+    ):
+        raise LookupError(
+            "Stored statement transactions are unavailable."
+        )
+
+    transaction_position: int | None = None
+
+    for position, transaction in enumerate(
+        transactions
+    ):
+        if not isinstance(
+            transaction,
+            dict,
+        ):
+            raise ValueError(
+                "Stored transaction data has an invalid structure."
+            )
+
+        if (
+            transaction.get(
+                "transaction_index"
+            )
+            == transaction_index
+        ):
+            transaction_position = position
+            break
+
+    if transaction_position is None:
+        raise LookupError(
+            "Transaction was not found."
+        )
+
+    deleted_transaction = deepcopy(
+        transactions[
+            transaction_position
+        ]
+    )
+
+    transactions.pop(
+        transaction_position
+    )
+
+    _shift_correction_history_after_deletion(
+        statement_result,
+        deleted_transaction_index=transaction_index,
+    )
+
+    _reindex_transactions(
+        transactions
+    )
+
+    (
+        reconciliation_data,
+        processing_status,
+    ) = _reconcile_mutated_statement(
+        statement_result,
+        transactions,
+    )
+
+    correction_history = statement_result.get(
+        "correction_history"
+    )
+
+    if not isinstance(
+        correction_history,
+        list,
+    ):
+        correction_history = []
+
+    correction_history.append(
+        {
+            "correction_id": str(
+                uuid4()
+            ),
+            "operation": "delete",
+            "transaction_index": None,
+            "deleted_transaction_index": (
+                transaction_index
+            ),
+            "deleted_transaction": (
+                deleted_transaction
+            ),
+            "reason": (
+                deletion.reason.strip()
+                if deletion.reason
+                and deletion.reason.strip()
+                else None
+            ),
+            "corrected_at": (
+                datetime.now(UTC).isoformat()
+            ),
+        }
+    )
+
+    statement_result[
+        "correction_history"
+    ] = correction_history
+
+    updated_response[
+        "processing_status"
+    ] = processing_status
+
+    updated_response["succeeded"] = True
+
+    updated_response["warnings"] = list(
+        statement_result["warnings"]
+    )
+
+    return (
+        updated_response,
+        deleted_transaction,
+    )
+
