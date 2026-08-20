@@ -158,3 +158,50 @@ backend/storage/generated_results/
 experiments/generic_parser/parse_transactions.current.py
 experiments/metadata/extract_statement_metadata_before_urdu.py
 experiments/ocr/extract_scanned_pdf_before_image_support.py
+
+# ------------------------------------------------------------
+# Local development / evaluation artifacts
+# ------------------------------------------------------------
+
+# Temporary debug output
+*-debug.txt
+project-tree-after-cleanup.txt
+
+# Historical development backups
+experiments/**/*before*.py
+experiments/**/*_before_*.py
+experiments/**/*accidental*.py
+experiments/**/*_from_git.py
+
+# Development patch scripts
+scripts/development_patches/
+
+# Local evaluation PDFs
+evaluation/datasets/development/
+evaluation/datasets/validation/
+evaluation/validation_candidates/
+
+# Ground-truth backups
+evaluation/ground_truth/backups/
+
+# Generated/intermediate evaluation outputs
+evaluation/reports/*_raw_result*.json
+evaluation/reports/*_document_metrics.json
+evaluation/reports/*_transaction_metrics.json
+evaluation/reports/*_source_text.txt
+evaluation/reports/processing_attempts.jsonl
+
+# Intermediate benchmark iterations
+evaluation/reports/development_benchmark_after_*.json
+evaluation/reports/development_benchmark_before_*.json
+evaluation/reports/development_benchmark_french_baseline.json
+evaluation/reports/development_benchmark_summary.json
+evaluation/reports/development_document_results_after_*.csv
+evaluation/reports/development_document_results_before_*.csv
+evaluation/reports/development_document_results_french_baseline.csv
+evaluation/reports/development_document_results.csv
+
+# Historical evaluator snapshots
+evaluation/compare_document_before_*.py
+evaluation/compare_document_POST_REMEDIATION_FINAL.py
+evaluation/compare_transactions_before_*.py
