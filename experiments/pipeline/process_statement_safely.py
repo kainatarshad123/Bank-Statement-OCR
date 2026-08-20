@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import logging
+
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
@@ -12,6 +14,8 @@ from experiments.pipeline.process_statement_with_fallback import (
     StatementFallbackRoutingDecision,
     process_statement_with_fallback,
 )
+
+logger = logging.getLogger(__name__)
 
 
 ErrorCode = Literal[
@@ -518,6 +522,10 @@ def process_statement_safely(
             )
         )
     except Exception as error:
+        logger.exception(
+            "Unexpected exception while processing statement."
+        )
+
         classified_error = (
             _classify_pipeline_exception(
                 error,
