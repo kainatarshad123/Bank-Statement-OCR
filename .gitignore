@@ -204,4 +204,4 @@ evaluation/reports/development_document_results.csv
 # Historical evaluator snapshots
 evaluation/compare_document_before_*.py
 evaluation/compare_document_POST_REMEDIATION_FINAL.py
-evaluation/compare_transactions_before_*.py
+evaluation/compare_transactions_before_*.pyevaluation/reports/*_final_development_result.json
