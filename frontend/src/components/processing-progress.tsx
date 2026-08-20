@@ -149,7 +149,7 @@ export function ProcessingProgress({
           <h2>Processing your statement</h2>
 
           <p>
-            Hang tight while Ledgerline reads, extracts,
+            Hang tight while Recon reads, extracts,
             and checks every transaction.
           </p>
         </div>
@@ -166,7 +166,7 @@ export function ProcessingProgress({
 
         <div className={styles.progressCopy}>
           <strong>
-            Ledgerline is extracting your document…
+            Recon is extracting your document…
           </strong>
 
           <span>{currentStep.description}</span>

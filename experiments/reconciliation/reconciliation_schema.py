@@ -11,6 +11,12 @@ ReconciliationStatus = Literal[
     "not_reconciled",
 ]
 
+VerificationScope = Literal[
+    "full",
+    "partial",
+    "none",
+]
+
 BalanceCheckStatus = Literal[
     "matched",
     "mismatched",
@@ -162,8 +168,102 @@ class StatementReconciliation:
             )
 
     @property
+    def verification_scope(self) -> VerificationScope:
+        """
+        Describe how completely Recon could verify the statement.
+
+        full:
+            The statement-level opening/closing equation was available
+            and transaction totals were complete enough to evaluate it.
+
+        partial:
+            Statement-level verification was incomplete, but one or more
+            running-balance relationships were checkable.
+
+        none:
+            No usable statement-level equation or running-balance check
+            was available.
+        """
+
+        blocking_full_scope_warnings = {
+            "multiple_transaction_currencies_detected",
+            "statement_currency_does_not_match_transactions",
+        }
+
+        has_incomplete_amount = any(
+            warning.startswith(
+                "transaction_amount_missing_"
+            )
+            for warning in self.warnings
+        )
+
+        has_currency_conflict = any(
+            warning in blocking_full_scope_warnings
+            for warning in self.warnings
+        )
+
+        if (
+            self.balance_difference is not None
+            and not has_incomplete_amount
+            and not has_currency_conflict
+        ):
+            return "full"
+
+        if self.checked_balance_count > 0:
+            return "partial"
+
+        return "none"
+
+    @property
     def is_reconciled(self) -> bool:
-        return self.status == "reconciled"
+        """
+        Return whether available accounting evidence supports consistency.
+
+        review_required does not automatically mean unreconciled.
+
+        Partial reconciliation is accepted only when:
+        - at least one running balance was actually checked,
+        - every checked balance matched,
+        - no checked balance mismatched, and
+        - the only reconciliation warnings are missing statement-boundary
+          evidence that does not contradict the checked running balances.
+
+        Extraction gaps such as missing transaction amounts, missing
+        reported balances, currency conflicts, or arithmetic mismatches
+        never count as positive partial reconciliation.
+        """
+
+        if self.status == "reconciled":
+            return True
+
+        if self.status == "not_reconciled":
+            return False
+
+        if self.checked_balance_count <= 0:
+            return False
+
+        if self.mismatched_balance_count != 0:
+            return False
+
+        if (
+            self.matched_balance_count
+            != self.checked_balance_count
+        ):
+            return False
+
+        allowed_partial_warnings = {
+            "opening_balance_missing",
+            "closing_balance_missing",
+            "previous_balance_unavailable_at_index_1",
+        }
+
+        if not self.warnings:
+            return False
+
+        return all(
+            warning in allowed_partial_warnings
+            for warning in self.warnings
+        )
 
     @property
     def has_balance_mismatches(self) -> bool:
@@ -194,6 +294,7 @@ class StatementReconciliation:
             "matched_balance_count": self.matched_balance_count,
             "mismatched_balance_count": self.mismatched_balance_count,
             "status": self.status,
+            "verification_scope": self.verification_scope,
             "is_reconciled": self.is_reconciled,
             "has_balance_mismatches": (
                 self.has_balance_mismatches

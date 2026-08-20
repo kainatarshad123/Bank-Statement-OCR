@@ -41,25 +41,6 @@
   line-height: 1.6;
 }
 
-.refreshButton {
-  display: inline-flex;
-  min-height: 42px;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 8px;
-  padding: 0 14px;
-  border: 1px solid #dbe0d5;
-  border-radius: 10px;
-  background: #ffffff;
-  color: #16241f;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.refreshButton:disabled {
-  cursor: wait;
-  opacity: 0.65;
-}
 
 .historyToolbar {
   display: flex;
@@ -579,60 +560,70 @@
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 8px;
+  align-self: flex-start;
 }
 
 .clearButton {
   display: inline-flex;
-  min-height: 42px;
+  min-height: 34px;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 0 14px;
-  border: 1px solid #e7b8b3;
-  border-radius: 10px;
-  background: #fff7f6;
-  color: #b42318;
-  font-weight: 800;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid rgba(180, 35, 24, 0.16);
+  border-radius: 9px;
+  background: transparent;
+  color: #a9463d;
+  font-size: 10px;
+  font-weight: 750;
+  line-height: 1;
   cursor: pointer;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
 }
 
 .clearButton:hover:not(:disabled) {
-  border-color: #d98f88;
-  background: #feeceb;
+  border-color: rgba(180, 35, 24, 0.28);
+  background: #fff4f2;
+  color: #922b23;
 }
 
 .clearButton:disabled,
 .deleteButton:disabled {
   cursor: not-allowed;
-  opacity: 0.55;
+  opacity: 0.48;
 }
 
 .deleteButton {
   display: inline-grid;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   place-items: center;
-  border: 1px solid #f0c8c4;
-  border-radius: 9px;
-  background: #fffafa;
-  color: #c43f34;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #8f756f;
   cursor: pointer;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
 }
 
 .deleteButton:hover:not(:disabled) {
-  border-color: #d98f88;
-  background: #feeceb;
-  color: #a52b22;
+  border-color: rgba(180, 35, 24, 0.14);
+  background: #fff4f2;
+  color: #b42318;
 }
 
 @media (max-width: 800px) {
   .headerActions {
-    width: 100%;
+    width: auto;
   }
 
-  .refreshButton,
   .clearButton {
-    flex: 1 1 0;
+    align-self: flex-start;
   }
 }

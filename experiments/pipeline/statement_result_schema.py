@@ -132,6 +132,15 @@ class FinalStatementResult:
 
     @property
     def is_reconciled(self) -> bool:
+        reconciled_value = self.reconciliation.get(
+            "is_reconciled"
+        )
+
+        if isinstance(reconciled_value, bool):
+            return reconciled_value
+
+        # Backward compatibility for older stored results that predate
+        # the explicit reconciliation boolean.
         return (
             self.reconciliation.get("status")
             == "reconciled"

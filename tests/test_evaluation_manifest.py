@@ -9,13 +9,13 @@ from jsonschema import Draft202012Validator, FormatChecker
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 MANIFEST_PATH = (
     PROJECT_ROOT
-    / "datasets"
+    / "evaluation" / "datasets"
     / "manifests"
     / "evaluation-dataset.json"
 )
 MANIFEST_SCHEMA_PATH = (
     PROJECT_ROOT
-    / "datasets"
+    / "evaluation" / "datasets"
     / "schemas"
     / "evaluation-manifest.schema.json"
 )

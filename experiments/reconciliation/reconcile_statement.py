@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from decimal import Decimal, InvalidOperation
 from typing import Any
+from datetime import date, datetime
 
 from experiments.reconciliation.consolidate_transactions import (
     consolidate_transactions,
@@ -110,6 +111,67 @@ def _apply_statement_level_reconciliation(
 
     return result
 
+def _as_statement_date(
+    value: Any,
+    *,
+    date_order: str,
+) -> date | None:
+    """
+    Convert one normalized or numeric statement date to a date object.
+
+    This is document-evidence based and does not depend on country,
+    language, bank name, or PDF template.
+    """
+
+    if value is None:
+        return None
+
+    if isinstance(value, datetime):
+        return value.date()
+
+    if isinstance(value, date):
+        return value
+
+    text = str(value).strip()
+
+    if not text:
+        return None
+
+    # Canonical metadata values are normally ISO.
+    try:
+        return date.fromisoformat(text)
+    except ValueError:
+        pass
+
+    if date_order == "DMY":
+        formats = (
+            "%d/%m/%Y",
+            "%d-%m-%Y",
+            "%d.%m.%Y",
+            "%d/%m/%y",
+            "%d-%m-%y",
+            "%d.%m.%y",
+        )
+    else:
+        formats = (
+            "%m/%d/%Y",
+            "%m-%d-%Y",
+            "%m.%d.%Y",
+            "%m/%d/%y",
+            "%m-%d-%y",
+            "%m.%d.%y",
+        )
+
+    for date_format in formats:
+        try:
+            return datetime.strptime(
+                text,
+                date_format,
+            ).date()
+        except ValueError:
+            continue
+
+    return None
 
 def reconcile_statement(
     transactions: list[TransactionRecord],
@@ -142,12 +204,38 @@ def reconcile_statement(
     opening_balance = _metadata_value(metadata, "opening_balance")
     closing_balance = _metadata_value(metadata, "closing_balance")
 
+    statement_start = _as_statement_date(
+    _metadata_value(
+        metadata,
+        "statement_start_date",
+    ),
+    date_order=date_order,
+)
+
+    statement_end = _as_statement_date(
+    _metadata_value(
+        metadata,
+        "statement_end_date",
+    ),
+    date_order=date_order,
+)
+
+    if (
+    statement_start is not None
+    and statement_end is not None
+    and statement_start > statement_end
+):
+     statement_start = None
+     statement_end = None
+
     consolidation = consolidate_transactions(transactions)
 
     normalized_transactions = normalize_transaction_records(
         consolidation["transactions"],
         currency=currency,
         statement_year=statement_year,
+        statement_start=statement_start,
+        statement_end=statement_end,
         extraction_method=extraction_method,
         date_order=date_order,
     )

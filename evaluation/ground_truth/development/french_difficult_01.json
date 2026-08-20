@@ -1,0 +1,211 @@
+{
+  "document_id": "french_difficult_01",
+  "filename": "french_difficult_01.pdf",
+  "dataset_split": "development",
+  "document_type": "native_pdf",
+  "country": "France",
+  "language": "fr",
+  "expected_route": "native_text",
+  "metadata": {
+    "bank_name": "BANQUE PLEINDSOU",
+    "account_holder": "M VINCENT TIME",
+    "account_number": "1234567890",
+    "currency": "EUR",
+    "statement_start_date": "2022-10-01",
+    "statement_end_date": "2022-11-02",
+    "opening_balance": "-25.00",
+    "closing_balance": "78.00"
+  },
+  "expected_reconciliation": {
+    "is_reconciled": true,
+    "opening_balance": "-25.00",
+    "closing_balance": "78.00",
+    "total_debits": "1737.00",
+    "total_credits": "1840.00",
+    "balance_difference": "0.00"
+  },
+  "transactions": [
+    {
+      "transaction_index": 1,
+      "transaction_date": "2022-10-02",
+      "description": "Loyer",
+      "debit": "450.00",
+      "credit": null,
+      "balance": null,
+      "currency": "EUR",
+      "page_number": 1,
+      "acceptable_page_numbers": [
+        1,
+        2
+      ]
+    },
+    {
+      "transaction_index": 2,
+      "transaction_date": "2022-10-02",
+      "description": "Épargne",
+      "debit": "100.00",
+      "credit": null,
+      "balance": null,
+      "currency": "EUR",
+      "page_number": 1,
+      "acceptable_page_numbers": [
+        1,
+        2
+      ]
+    },
+    {
+      "transaction_index": 3,
+      "transaction_date": "2022-10-03",
+      "description": "Marché",
+      "debit": "127.00",
+      "credit": null,
+      "balance": null,
+      "currency": "EUR",
+      "page_number": 1,
+      "acceptable_page_numbers": [
+        1,
+        2
+      ]
+    },
+    {
+      "transaction_index": 4,
+      "transaction_date": "2022-10-04",
+      "description": "Chèque n°234123",
+      "debit": null,
+      "credit": "50.00",
+      "balance": null,
+      "currency": "EUR",
+      "page_number": 1,
+      "acceptable_page_numbers": [
+        1,
+        2
+      ]
+    },
+    {
+      "transaction_index": 5,
+      "transaction_date": "2002-10-05",
+      "description": "Télécom",
+      "debit": "34.00",
+      "credit": null,
+      "balance": null,
+      "currency": "EUR",
+      "page_number": 1,
+      "acceptable_page_numbers": [
+        1,
+        2
+      ]
+    },
+    {
+      "transaction_index": 6,
+      "transaction_date": "2022-10-10",
+      "description": "Supermarché",
+      "debit": "152.00",
+      "credit": null,
+      "balance": null,
+      "currency": "EUR",
+      "page_number": 1,
+      "acceptable_page_numbers": [
+        1,
+        2
+      ]
+    },
+    {
+      "transaction_index": 7,
+      "transaction_date": "2022-10-13",
+      "description": "Prélèvement Énergie",
+      "debit": "93.00",
+      "credit": null,
+      "balance": null,
+      "currency": "EUR",
+      "page_number": 1,
+      "acceptable_page_numbers": [
+        1,
+        2
+      ]
+    },
+    {
+      "transaction_index": 8,
+      "transaction_date": "2022-10-14",
+      "description": "Virement CAF",
+      "debit": null,
+      "credit": "31.00",
+      "balance": null,
+      "currency": "EUR",
+      "page_number": 1,
+      "acceptable_page_numbers": [
+        1,
+        2
+      ]
+    },
+    {
+      "transaction_index": 9,
+      "transaction_date": "2022-10-15",
+      "description": "Agio découvert",
+      "debit": "12.00",
+      "credit": null,
+      "balance": null,
+      "currency": "EUR",
+      "page_number": 1,
+      "acceptable_page_numbers": [
+        1,
+        2
+      ]
+    },
+    {
+      "transaction_index": 10,
+      "transaction_date": "2022-10-15",
+      "description": "Remboursement crédit",
+      "debit": "580.00",
+      "credit": null,
+      "balance": null,
+      "currency": "EUR",
+      "page_number": 1,
+      "acceptable_page_numbers": [
+        1,
+        2
+      ]
+    },
+    {
+      "transaction_index": 11,
+      "transaction_date": "2022-10-22",
+      "description": "Hypermarché",
+      "debit": "134.00",
+      "credit": null,
+      "balance": null,
+      "currency": "EUR",
+      "page_number": 1,
+      "acceptable_page_numbers": [
+        1,
+        2
+      ]
+    },
+    {
+      "transaction_index": 12,
+      "transaction_date": "2022-10-26",
+      "description": "Assurances",
+      "debit": "55.00",
+      "credit": null,
+      "balance": null,
+      "currency": "EUR",
+      "page_number": 1,
+      "acceptable_page_numbers": [
+        1,
+        2
+      ]
+    },
+    {
+      "transaction_index": 13,
+      "transaction_date": "2022-11-27",
+      "description": "Paie",
+      "debit": null,
+      "credit": "1759.00",
+      "balance": null,
+      "currency": "EUR",
+      "page_number": 1,
+      "acceptable_page_numbers": [
+        1,
+        2
+      ]
+    }
+  ]
+}

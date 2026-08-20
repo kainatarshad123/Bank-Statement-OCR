@@ -18,6 +18,38 @@ from experiments.pipeline.process_statement_safely import (
 )
 
 
+def _resolve_uploaded_statement_path(
+    statement_id: str,
+    settings: Settings,
+) -> Path:
+    """Resolve one uploaded PDF/image statement by generated identifier."""
+
+    candidates = [
+        settings.upload_directory / f"{statement_id}{suffix}"
+        for suffix in sorted(settings.statement_extensions)
+    ]
+
+    matches = [
+        candidate
+        for candidate in candidates
+        if candidate.is_file()
+    ]
+
+    if not matches:
+        raise ResourceNotFoundError(
+            code="statement_not_found",
+            message="The requested uploaded statement was not found.",
+            details={"statement_id": statement_id},
+        )
+
+    if len(matches) > 1:
+        raise RuntimeError(
+            "Multiple stored files exist for the same statement identifier."
+        )
+
+    return matches[0]
+
+
 def process_uploaded_statement(
     *,
     statement_id: str,
@@ -25,16 +57,12 @@ def process_uploaded_statement(
     currency: str | None = None,
     statement_year: int | None = None,
 ) -> StatementProcessingResponse:
-    """Process a previously uploaded PDF through the safe pipeline."""
+    """Process a previously uploaded PDF/image through the safe pipeline."""
 
-    stored_path = settings.upload_directory / f"{statement_id}.pdf"
-
-    if not stored_path.is_file():
-        raise ResourceNotFoundError(
-            code="statement_not_found",
-            message="The requested uploaded statement was not found.",
-            details={"statement_id": statement_id},
-        )
+    stored_path = _resolve_uploaded_statement_path(
+        statement_id,
+        settings,
+    )
 
     outcome = process_statement_safely(
         stored_path,

@@ -140,20 +140,17 @@ def test_cross_year_january_date() -> None:
     assert result.is_valid is True
 
 
-def test_date_outside_statement_period_is_rejected() -> None:
+def test_partial_date_falls_back_to_alternate_order() -> None:
     result = normalize_transaction_period_date(
         "11/01",
         statement_start=date(2025, 12, 15),
         statement_end=date(2026, 1, 14),
     )
 
-    assert result.normalized_value is None
-    assert result.is_valid is False
-
-    assert (
-        result.warning
-        == "transaction_date_outside_statement_period"
-    )
+    assert result.normalized_value == "2026-01-11"
+    assert result.is_valid is True
+    assert result.needs_review is False
+    assert result.warning is None
 
 
 def test_complete_date_outside_period_requires_review() -> None:

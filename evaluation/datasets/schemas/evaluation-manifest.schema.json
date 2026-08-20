@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://statementflow.local/schemas/evaluation-manifest.schema.json",
+  "title": "StatementFlow Evaluation Dataset Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "dataset_name",
+    "dataset_version",
+    "created_date",
+    "description",
+    "schema_file",
+    "annotation_directory",
+    "documents"
+  ],
+  "properties": {
+    "dataset_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dataset_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "created_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schema_file": {
+      "type": "string",
+      "minLength": 1
+    },
+    "annotation_directory": {
+      "type": "string",
+      "minLength": 1
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/document"
+      }
+    }
+  },
+  "$defs": {
+    "document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "document_id",
+        "source_file",
+        "annotation_file",
+        "category",
+        "country",
+        "language",
+        "expected_route",
+        "included_in_evaluation",
+        "notes"
+      ],
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "annotation_file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "native",
+            "scanned",
+            "mixed",
+            "multilingual",
+            "low_quality",
+            "encrypted",
+            "malformed",
+            "synthetic"
+          ]
+        },
+        "country": {
+          "type": "string",
+          "minLength": 2
+        },
+        "language": {
+          "type": "string",
+          "minLength": 2
+        },
+        "expected_route": {
+          "type": "string",
+          "enum": [
+            "native",
+            "ocr",
+            "mixed"
+          ]
+        },
+        "included_in_evaluation": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

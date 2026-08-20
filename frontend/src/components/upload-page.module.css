@@ -14,7 +14,11 @@
 
   min-height: 100dvh;
   background:
-    radial-gradient(circle at 8% 0%, rgba(143, 185, 178, 0.13), transparent 27rem),
+    radial-gradient(
+      circle at 8% 0%,
+      rgba(143, 185, 178, 0.13),
+      transparent 27rem
+    ),
     var(--canvas);
   color: var(--ink);
 }
@@ -47,14 +51,62 @@
 }
 
 .logo {
-  display: grid;
+  position: relative;
+  display: block;
   width: 34px;
   height: 34px;
-  place-items: center;
+  flex: 0 0 auto;
+  overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.17);
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.08);
-  color: #d8ece8;
+}
+
+.logo::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ffffff;
+  transform: translate(-50%, -50%);
+}
+
+.logo > span {
+  position: absolute;
+  top: 16px;
+  left: 15px;
+  width: 9px;
+  height: 2px;
+  border-radius: 999px;
+  background: #d9ebe7;
+  transform-origin: 2px 1px;
+}
+
+.logo > span:nth-child(1) {
+  transform: rotate(0deg) translateX(7px);
+}
+
+.logo > span:nth-child(2) {
+  transform: rotate(60deg) translateX(7px);
+}
+
+.logo > span:nth-child(3) {
+  transform: rotate(120deg) translateX(7px);
+}
+
+.logo > span:nth-child(4) {
+  transform: rotate(180deg) translateX(7px);
+}
+
+.logo > span:nth-child(5) {
+  transform: rotate(240deg) translateX(7px);
+}
+
+.logo > span:nth-child(6) {
+  transform: rotate(300deg) translateX(7px);
 }
 
 .brandBlock {
@@ -333,7 +385,10 @@
   border: 1.5px dashed #8fb9b2 !important;
   border-radius: 16px !important;
   background:
-    linear-gradient(rgba(227, 237, 234, 0.66), rgba(227, 237, 234, 0.66)),
+    linear-gradient(
+      rgba(227, 237, 234, 0.66),
+      rgba(227, 237, 234, 0.66)
+    ),
     repeating-linear-gradient(
       0deg,
       transparent 0 22px,
@@ -408,7 +463,12 @@
   min-height: 42px !important;
   margin-top: 10px !important;
   border-radius: 11px !important;
-  background: linear-gradient(135deg, var(--primary), var(--primary-dark)) !important;
+  background:
+    linear-gradient(
+      135deg,
+      var(--primary),
+      var(--primary-dark)
+    ) !important;
   color: #ffffff !important;
   font-size: 12px !important;
   font-weight: 800 !important;

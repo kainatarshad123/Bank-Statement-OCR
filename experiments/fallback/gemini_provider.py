@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 import mimetypes
 import os
 import re
+import time
 from pathlib import Path
 from typing import Any
 
@@ -407,9 +408,7 @@ def _transaction_from_gemini(
                 "transaction in a multi-page statement."
             )
 
-    source_bounding_box = page_boxes.get(page_number)
-
-    if source_bounding_box is None:
+    if page_number not in page_boxes:
         raise ValueError(
             "Gemini returned a transaction page number outside "
             "the source document page range."
@@ -425,7 +424,9 @@ def _transaction_from_gemini(
         currency=row.currency,
         page_number=page_number,
         row_confidence=row.row_confidence,
-        source_bounding_box=dict(source_bounding_box),
+        # Gemini supplies page provenance, not Recon's precise row geometry.
+        # Do not misrepresent a full-page box as transaction-level evidence.
+        source_bounding_box=None,
     )
 
 
@@ -449,7 +450,7 @@ class GeminiFallbackProvider:
         self,
         *,
         api_key: str | None = None,
-        model: str = "gemini-3.6-flash",
+        model: str = "gemini-3.5-flash-lite",
     ) -> None:
         resolved_key = (
             api_key
@@ -564,25 +565,54 @@ class GeminiFallbackProvider:
             request
         )
 
-        try:
-            response = self._client.models.generate_content(
-                model=self._model,
-                contents=[
-                    types.Part.from_bytes(
-                        data=document_bytes,
-                        mime_type=mime_type,
+        max_attempts = 3
+        retry_delays = (2.0, 5.0)
+
+        response = None
+
+        for attempt in range(1, max_attempts + 1):
+            try:
+                response = self._client.models.generate_content(
+                    model=self._model,
+                    contents=[
+                        types.Part.from_bytes(
+                            data=document_bytes,
+                            mime_type=mime_type,
+                        ),
+                        prompt,
+                    ],
+                    config=types.GenerateContentConfig(
+                        response_mime_type="application/json",
+                        response_schema=GeminiStatementExtraction,
                     ),
-                    prompt,
-                ],
-                config=types.GenerateContentConfig(
-                    response_mime_type="application/json",
-                    response_schema=GeminiStatementExtraction,
-),
+                )
+                break
+
+            except Exception as error:
+                provider_error = self._convert_provider_error(
+                    error
+                )
+
+                if (
+                    not provider_error.retryable
+                    or attempt >= max_attempts
+                ):
+                    raise provider_error from error
+
+                time.sleep(
+                    retry_delays[attempt - 1]
+                )
+
+        if response is None:
+            raise FallbackProviderError(
+                code="request_failed",
+                message=(
+                    "Gemini fallback extraction failed "
+                    "after retry attempts."
+                ),
+                provider=self.provider_name,
+                retryable=True,
             )
-        except Exception as error:
-            raise self._convert_provider_error(
-                error
-            ) from error
 
         parsed = response.parsed
 
@@ -805,6 +835,24 @@ class GeminiFallbackProvider:
                 code="provider_timeout",
                 message=(
                     "Gemini fallback extraction timed out."
+                ),
+                provider=self.provider_name,
+                retryable=True,
+            )
+
+        if any(
+            status_code in error_text
+            for status_code in (
+                "500",
+                "502",
+                "503",
+                "504",
+            )
+        ):
+            return FallbackProviderError(
+                code="provider_unavailable",
+                message=(
+                    "Gemini fallback is temporarily unavailable."
                 ),
                 provider=self.provider_name,
                 retryable=True,

@@ -95,6 +95,14 @@ def _is_strongly_reconciled(
         deterministic accounting proof outranks extraction-warning noise.
     """
 
+    # Partial reconciliation is useful accounting evidence, but it is
+    # not the "fully reconciled" state required to suppress fallback.
+    if (
+        result.reconciliation.get("status")
+        != "reconciled"
+    ):
+        return False
+
     if not result.is_reconciled:
         return False
 

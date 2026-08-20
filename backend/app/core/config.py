@@ -59,6 +59,14 @@ class Settings(BaseSettings):
         default="application/pdf,application/x-pdf",
         validation_alias="ALLOWED_PDF_MIME_TYPES",
     )
+    allowed_image_mime_types: str = Field(
+        default="image/jpeg,image/png",
+        validation_alias="ALLOWED_IMAGE_MIME_TYPES",
+    )
+    allowed_image_extensions: str = Field(
+        default=".jpg,.jpeg,.png",
+        validation_alias="ALLOWED_IMAGE_EXTENSIONS",
+    )
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -86,6 +94,50 @@ class Settings(BaseSettings):
             mime_type.strip().lower()
             for mime_type in self.allowed_pdf_mime_types.split(",")
             if mime_type.strip()
+        }
+
+    @property
+    def image_mime_types(self) -> set[str]:
+        """Return accepted statement-image MIME types."""
+
+        return {
+            mime_type.strip().lower()
+            for mime_type in self.allowed_image_mime_types.split(",")
+            if mime_type.strip()
+        }
+
+    @property
+    def image_extensions(self) -> set[str]:
+        """Return accepted statement-image file extensions."""
+
+        extensions: set[str] = set()
+
+        for extension in self.allowed_image_extensions.split(","):
+            normalized = extension.strip().lower()
+
+            if not normalized:
+                continue
+
+            if not normalized.startswith("."):
+                normalized = f".{normalized}"
+
+            extensions.add(normalized)
+
+        return extensions
+
+    @property
+    def statement_extensions(self) -> set[str]:
+        """Return all accepted bank-statement file extensions."""
+
+        return {".pdf", *self.image_extensions}
+
+    @property
+    def statement_mime_types(self) -> set[str]:
+        """Return all accepted bank-statement MIME types."""
+
+        return {
+            *self.pdf_mime_types,
+            *self.image_mime_types,
         }
 
     def ensure_storage_directories(self) -> None:

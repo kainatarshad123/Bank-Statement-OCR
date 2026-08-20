@@ -317,6 +317,107 @@ DATE_SEPARATOR_TRANSLATION = str.maketrans(
 )
 
 
+
+def _recover_date_column_description_spillover(
+    date_words: list[dict[str, Any]],
+    *,
+    date_value: str | None,
+) -> str | None:
+    """
+    Recover description words that fall slightly inside the Date column.
+
+    Column assignment is geometric, so a word near the Date/Description
+    midpoint can occasionally be assigned to Date even though the actual
+    leading date has already been identified.
+
+    Example:
+
+        Date bucket:
+            15/10/2022  Agio
+
+        Description bucket:
+            découvert
+
+    The actual date tokens are consumed first. Remaining alphabetic words
+    from the Date bucket are treated as description spillover.
+
+    This does not depend on language, bank, or specific transaction names.
+    """
+
+    if not date_words or not date_value:
+        return None
+
+    normalized_date = _normalize_label(
+        str(date_value)
+    )
+
+    remaining_date_tokens = re.findall(
+        r"\w+",
+        normalized_date,
+        flags=re.UNICODE,
+    )
+
+    spillover_words: list[dict[str, Any]] = []
+
+    for word in sorted(
+        date_words,
+        key=lambda item: float(
+            item["bounding_box"]["x0"]
+        ),
+    ):
+        raw_word = str(
+            word.get("text") or ""
+        ).strip()
+
+        if not raw_word:
+            continue
+
+        normalized_word = _normalize_label(
+            raw_word
+        )
+
+        word_tokens = re.findall(
+            r"\w+",
+            normalized_word,
+            flags=re.UNICODE,
+        )
+
+        if not word_tokens:
+            continue
+
+        candidate_remaining = list(
+            remaining_date_tokens
+        )
+
+        is_date_component = True
+
+        for token in word_tokens:
+            if token not in candidate_remaining:
+                is_date_component = False
+                break
+
+            candidate_remaining.remove(token)
+
+        if is_date_component:
+            remaining_date_tokens = (
+                candidate_remaining
+            )
+            continue
+
+        # Recover only words containing letters.
+        #
+        # Numeric fragments are intentionally ignored so account numbers,
+        # amounts, references, and malformed date pieces are not pulled into
+        # the description merely because of geometric proximity.
+        if re.search(
+            r"[^\W\d_]",
+            normalized_word,
+            flags=re.UNICODE,
+        ):
+            spillover_words.append(word)
+
+    return _join_words(spillover_words)
+
 def _normalize_date_separators(value: str) -> str:
     """Normalize Unicode dash variants commonly emitted by PDF fonts."""
     return value.translate(DATE_SEPARATOR_TRANSLATION)
@@ -1945,6 +2046,23 @@ def parse_native_transactions(
             description,
             full_line_text=line["text"],
         )
+
+        date_column_spillover = (
+            _recover_date_column_description_spillover(
+                assigned.get("date", []),
+                date_value=date_value,
+            )
+        )
+
+        if date_column_spillover:
+            description = " ".join(
+                part
+                for part in (
+                    date_column_spillover,
+                    description,
+                )
+                if part
+            ).strip()
 
         if pending_description:
             description = " ".join(

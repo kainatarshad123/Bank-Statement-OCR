@@ -75,6 +75,20 @@ def _validate_date_order(date_order: str) -> None:
         )
 
 
+def _alternate_date_order(date_order: str) -> str:
+    """
+    Return the opposite supported numeric date order.
+    """
+
+    _validate_date_order(date_order)
+
+    return (
+        "DMY"
+        if date_order == "MDY"
+        else "MDY"
+    )
+
+
 def _parse_complete_date(
     raw_value: str,
     *,
@@ -128,6 +142,54 @@ def _parse_partial_date(
             continue
 
     return None
+
+
+def _is_within_statement_period(
+    candidate: date,
+    *,
+    statement_start: date,
+    statement_end: date,
+) -> bool:
+    return (
+        statement_start
+        <= candidate
+        <= statement_end
+    )
+
+
+def _partial_period_candidates(
+    raw_value: str,
+    *,
+    statement_start: date,
+    statement_end: date,
+    date_order: str,
+) -> list[date]:
+    candidate_years = {
+        statement_start.year,
+        statement_end.year,
+    }
+
+    candidates: list[date] = []
+
+    for candidate_year in candidate_years:
+        candidate = _parse_partial_date(
+            raw_value,
+            candidate_year,
+            date_order=date_order,
+        )
+
+        if (
+            candidate is not None
+            and _is_within_statement_period(
+                candidate,
+                statement_start=statement_start,
+                statement_end=statement_end,
+            )
+            and candidate not in candidates
+        ):
+            candidates.append(candidate)
+
+    return candidates
 
 
 def normalize_transaction_date(
@@ -225,70 +287,166 @@ def normalize_transaction_period_date(
     statement_end: date,
     date_order: str = "MDY",
 ) -> NormalizedTransactionDate:
+    """
+    Normalize a transaction date when the statement period is known.
+
+    The configured date order remains authoritative when it produces
+    a valid date inside the statement period.
+
+    If that interpretation fails or falls outside the statement
+    period, Recon tries the opposite numeric date order. The alternate
+    interpretation is accepted only when it produces a date inside
+    the known statement period.
+
+    This allows evidence such as a July statement period to resolve:
+
+        04.07.2026
+
+    as 4 July rather than 7 April, without hardcoding any country,
+    language, bank, or document template.
+    """
+
     _validate_date_order(date_order)
 
     normalized_input = " ".join(
         raw_value.strip().split()
     )
 
-    complete_date = _parse_complete_date(
+    if not normalized_input:
+        return NormalizedTransactionDate(
+            raw_value=raw_value,
+            normalized_value=None,
+            year_source=None,
+            is_valid=False,
+            needs_review=True,
+            warning="transaction_date_empty",
+        )
+
+    alternate_order = _alternate_date_order(
+        date_order
+    )
+
+    # --------------------------------------------------------
+    # Complete dates
+    # --------------------------------------------------------
+
+    primary_complete = _parse_complete_date(
         normalized_input,
         date_order=date_order,
     )
 
-    if complete_date is not None:
-        within_period = (
-            statement_start
-            <= complete_date
-            <= statement_end
+    if (
+        primary_complete is not None
+        and _is_within_statement_period(
+            primary_complete,
+            statement_start=statement_start,
+            statement_end=statement_end,
         )
-
+    ):
         return NormalizedTransactionDate(
             raw_value=raw_value,
-            normalized_value=complete_date.isoformat(),
+            normalized_value=primary_complete.isoformat(),
             year_source="source",
-            is_valid=within_period,
-            needs_review=not within_period,
-            warning=(
-                None
-                if within_period
-                else "transaction_date_outside_statement_period"
-            ),
+            is_valid=True,
+            needs_review=False,
+            warning=None,
         )
 
-    candidate_years = {
-        statement_start.year,
-        statement_end.year,
-    }
+    alternate_complete = _parse_complete_date(
+        normalized_input,
+        date_order=alternate_order,
+    )
 
-    candidates: list[date] = []
-
-    for candidate_year in candidate_years:
-        candidate = _parse_partial_date(
-            normalized_input,
-            candidate_year,
-            date_order=date_order,
+    if (
+        alternate_complete is not None
+        and _is_within_statement_period(
+            alternate_complete,
+            statement_start=statement_start,
+            statement_end=statement_end,
         )
-
-        if (
-            candidate is not None
-            and statement_start
-            <= candidate
-            <= statement_end
-        ):
-            candidates.append(candidate)
-
-    if len(candidates) == 1:
+    ):
         return NormalizedTransactionDate(
             raw_value=raw_value,
-            normalized_value=candidates[0].isoformat(),
+            normalized_value=alternate_complete.isoformat(),
+            year_source="source",
+            is_valid=True,
+            needs_review=False,
+            warning=None,
+        )
+
+    # Preserve the old diagnostic behavior when the configured order
+    # produced a real date, but that date is outside the statement.
+    if primary_complete is not None:
+        return NormalizedTransactionDate(
+            raw_value=raw_value,
+            normalized_value=primary_complete.isoformat(),
+            year_source="source",
+            is_valid=False,
+            needs_review=True,
+            warning="transaction_date_outside_statement_period",
+        )
+
+    # If only the alternate interpretation parsed but it was also
+    # outside the period, retain it as useful diagnostic evidence.
+    if alternate_complete is not None:
+        return NormalizedTransactionDate(
+            raw_value=raw_value,
+            normalized_value=alternate_complete.isoformat(),
+            year_source="source",
+            is_valid=False,
+            needs_review=True,
+            warning="transaction_date_outside_statement_period",
+        )
+
+    # --------------------------------------------------------
+    # Partial dates
+    # --------------------------------------------------------
+
+    primary_candidates = _partial_period_candidates(
+        normalized_input,
+        statement_start=statement_start,
+        statement_end=statement_end,
+        date_order=date_order,
+    )
+
+    if len(primary_candidates) == 1:
+        return NormalizedTransactionDate(
+            raw_value=raw_value,
+            normalized_value=primary_candidates[0].isoformat(),
             year_source="statement_period",
             is_valid=True,
             needs_review=False,
             warning=None,
         )
 
-    if len(candidates) > 1:
+    if len(primary_candidates) > 1:
+        return NormalizedTransactionDate(
+            raw_value=raw_value,
+            normalized_value=None,
+            year_source="statement_period",
+            is_valid=True,
+            needs_review=True,
+            warning="transaction_date_ambiguous",
+        )
+
+    alternate_candidates = _partial_period_candidates(
+        normalized_input,
+        statement_start=statement_start,
+        statement_end=statement_end,
+        date_order=alternate_order,
+    )
+
+    if len(alternate_candidates) == 1:
+        return NormalizedTransactionDate(
+            raw_value=raw_value,
+            normalized_value=alternate_candidates[0].isoformat(),
+            year_source="statement_period",
+            is_valid=True,
+            needs_review=False,
+            warning=None,
+        )
+
+    if len(alternate_candidates) > 1:
         return NormalizedTransactionDate(
             raw_value=raw_value,
             normalized_value=None,

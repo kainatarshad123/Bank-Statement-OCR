@@ -1,6 +1,26 @@
+function resolveApiBaseUrl(): string {
+  const configured =
+    process.env.NEXT_PUBLIC_API_BASE_URL?.trim();
+
+  if (typeof window !== "undefined") {
+    const browserHost = window.location.hostname;
+
+    if (
+      browserHost === "localhost" ||
+      browserHost === "127.0.0.1"
+    ) {
+      return `http://${browserHost}:8000/api`;
+    }
+  }
+
+  return (
+    configured ||
+    "http://127.0.0.1:8000/api"
+  );
+}
+
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ??
-  "http://127.0.0.1:8000/api";
+  resolveApiBaseUrl();
 
 export type ProcessingStatus =
   | "completed"
@@ -39,6 +59,9 @@ export interface TransactionSource {
   bounding_box: BoundingBox | null;
   raw_text: string | null;
   extraction_method: string | null;
+  page_width: number | null;
+  page_height: number | null;
+  coordinate_origin: string | null;
 }
 
 export interface StatementTransaction {
@@ -104,6 +127,31 @@ export interface StatementReconciliation {
   raw: Record<string, unknown>;
 }
 
+export type TransactionCorrectionOperation =
+  | "edit"
+  | "add"
+  | "delete";
+
+export interface TransactionCorrectionChange {
+  original_value: unknown;
+  corrected_value: unknown;
+}
+
+export interface TransactionCorrectionHistoryEntry {
+  correction_id: string;
+  operation: TransactionCorrectionOperation;
+  transaction_index: number | null;
+  deleted_transaction_index: number | null;
+  transaction_deleted: boolean;
+  corrected_fields: string[];
+  changes: Record<string, TransactionCorrectionChange>;
+  insert_after_transaction_index: number | null;
+  reason: string | null;
+  corrected_at: string | null;
+  deleted_transaction: Record<string, unknown> | null;
+  raw: Record<string, unknown>;
+}
+
 export interface CanonicalStatementResult {
   schema_version: string;
   pipeline_version: string;
@@ -112,6 +160,7 @@ export interface CanonicalStatementResult {
   transactions: StatementTransaction[];
   consolidation: StatementConsolidation;
   reconciliation: StatementReconciliation;
+  correction_history: TransactionCorrectionHistoryEntry[];
   transaction_count: number;
   processing_status: ProcessingStatus;
   is_reconciled: boolean;
@@ -360,11 +409,34 @@ function firstDefined(
 function normalizeBoundingBox(
   value: unknown,
 ): BoundingBox | null {
+  if (Array.isArray(value) && value.length >= 4) {
+    const x0 = asNullableNumber(value[0]);
+    const y0 = asNullableNumber(value[1]);
+    const x1 = asNullableNumber(value[2]);
+    const y1 = asNullableNumber(value[3]);
+
+    if (
+      x0 === null ||
+      y0 === null ||
+      x1 === null ||
+      y1 === null
+    ) {
+      return null;
+    }
+
+    return {
+      x0,
+      y0,
+      x1,
+      y1,
+      width: x1 - x0,
+      height: y1 - y0,
+    };
+  }
+
   const record = asRecord(value);
 
-  if (
-    Object.keys(record).length === 0
-  ) {
+  if (Object.keys(record).length === 0) {
     return null;
   }
 
@@ -398,11 +470,8 @@ function normalizeBoundingBox(
     ]),
   );
 
-  const width =
-    asNullableNumber(record.width);
-
-  const height =
-    asNullableNumber(record.height);
+  const width = asNullableNumber(record.width);
+  const height = asNullableNumber(record.height);
 
   if (
     x1 === null &&
@@ -434,10 +503,8 @@ function normalizeBoundingBox(
     y0,
     x1,
     y1,
-    width:
-      width ?? x1 - x0,
-    height:
-      height ?? y1 - y0,
+    width: width ?? x1 - x0,
+    height: height ?? y1 - y0,
   };
 }
 
@@ -455,30 +522,28 @@ function normalizeTransactionSource(
     ]),
   );
 
-  const pageNumber =
-    asNullableNumber(
-      firstDefined(source, [
+  const pageNumber = asNullableNumber(
+    firstDefined(source, [
+      "page_number",
+      "page",
+      "source_page",
+    ]) ??
+      firstDefined(transaction, [
         "page_number",
         "page",
         "source_page",
-      ]) ??
-        firstDefined(transaction, [
-          "page_number",
-          "page",
-          "source_page",
-        ]),
-    );
+      ]),
+  );
 
-  const extractionMethod =
-    asNullableString(
-      firstDefined(source, [
+  const extractionMethod = asNullableString(
+    firstDefined(source, [
+      "extraction_method",
+      "method",
+    ]) ??
+      firstDefined(transaction, [
         "extraction_method",
-        "method",
-      ]) ??
-        firstDefined(transaction, [
-          "extraction_method",
-        ]),
-    );
+      ]),
+  );
 
   const boundingBox =
     normalizeBoundingBox(
@@ -496,35 +561,78 @@ function normalizeTransactionSource(
       ]),
     );
 
+  const pageWidth = asNullableNumber(
+    firstDefined(source, [
+      "page_width",
+      "source_page_width",
+      "pdf_width",
+      "logical_width",
+      "coordinate_width",
+    ]) ??
+      firstDefined(transaction, [
+        "page_width",
+        "source_page_width",
+        "pdf_width",
+        "logical_width",
+        "coordinate_width",
+      ]),
+  );
+
+  const pageHeight = asNullableNumber(
+    firstDefined(source, [
+      "page_height",
+      "source_page_height",
+      "pdf_height",
+      "logical_height",
+      "coordinate_height",
+    ]) ??
+      firstDefined(transaction, [
+        "page_height",
+        "source_page_height",
+        "pdf_height",
+        "logical_height",
+        "coordinate_height",
+      ]),
+  );
+
+  const coordinateOrigin = asNullableString(
+    firstDefined(source, [
+      "coordinate_origin",
+      "origin",
+      "bbox_origin",
+    ]) ??
+      firstDefined(transaction, [
+        "coordinate_origin",
+        "bbox_origin",
+      ]),
+  );
+
   return {
     page_number:
       pageNumber !== null
         ? extractionMethod === "manual"
           ? 0
-          : Math.max(
-              1,
-              Math.trunc(pageNumber),
-            )
+          : Math.max(1, Math.trunc(pageNumber))
         : null,
 
-    bounding_box:
-      boundingBox,
+    bounding_box: boundingBox,
 
-    raw_text:
-      asNullableString(
-        firstDefined(source, [
+    raw_text: asNullableString(
+      firstDefined(source, [
+        "raw_text",
+        "text",
+        "source_text",
+      ]) ??
+        firstDefined(transaction, [
           "raw_text",
-          "text",
           "source_text",
-        ]) ??
-          firstDefined(transaction, [
-            "raw_text",
-            "source_text",
-          ]),
-      ),
+        ]),
+    ),
 
-    extraction_method:
-      extractionMethod,
+    extraction_method: extractionMethod,
+    page_width: pageWidth,
+    page_height: pageHeight,
+    coordinate_origin: coordinateOrigin,
   };
 }
 
@@ -981,6 +1089,134 @@ function normalizeReconciliation(
   };
 }
 
+function normalizeCorrectionChanges(
+  value: unknown,
+): Record<string, TransactionCorrectionChange> {
+  const changes = asRecord(value);
+
+  return Object.fromEntries(
+    Object.entries(changes).map(
+      ([fieldName, rawChange]) => {
+        const change = asRecord(rawChange);
+
+        return [
+          fieldName,
+          {
+            original_value:
+              "original_value" in change
+                ? change.original_value
+                : null,
+            corrected_value:
+              "corrected_value" in change
+                ? change.corrected_value
+                : null,
+          },
+        ];
+      },
+    ),
+  );
+}
+
+function normalizeHistoryIndex(
+  value: unknown,
+  minimum: number,
+): number | null {
+  const parsed = asNullableNumber(value);
+
+  if (
+    parsed === null ||
+    !Number.isInteger(parsed) ||
+    parsed < minimum
+  ) {
+    return null;
+  }
+
+  return parsed;
+}
+
+function normalizeCorrectionHistoryEntry(
+  value: unknown,
+  index: number,
+): TransactionCorrectionHistoryEntry {
+  const record = asRecord(value);
+
+  const rawOperation =
+    asNullableString(
+      record.operation,
+    )?.toLowerCase();
+
+  const operation: TransactionCorrectionOperation =
+    rawOperation === "add" ||
+    rawOperation === "delete"
+      ? rawOperation
+      : "edit";
+
+  const correctedFields =
+    Array.isArray(record.corrected_fields)
+      ? record.corrected_fields.map(String)
+      : [];
+
+  const deletedTransaction =
+    isRecord(record.deleted_transaction)
+      ? record.deleted_transaction
+      : null;
+
+  return {
+    correction_id:
+      asNullableString(
+        record.correction_id,
+      ) ??
+      `correction-${index + 1}`,
+
+    operation,
+
+    transaction_index:
+      normalizeHistoryIndex(
+        record.transaction_index,
+        1,
+      ),
+
+    deleted_transaction_index:
+      normalizeHistoryIndex(
+        record.deleted_transaction_index,
+        1,
+      ),
+
+    transaction_deleted:
+      record.transaction_deleted === true,
+
+    corrected_fields:
+      correctedFields,
+
+    changes:
+      normalizeCorrectionChanges(
+        record.changes,
+      ),
+
+    insert_after_transaction_index:
+      normalizeHistoryIndex(
+        record.insert_after_transaction_index,
+        0,
+      ),
+
+    reason:
+      asNullableString(
+        record.reason,
+      ),
+
+    corrected_at:
+      asNullableString(
+        record.corrected_at,
+      ),
+
+    deleted_transaction:
+      deletedTransaction,
+
+    raw:
+      record,
+  };
+}
+
 function findCanonicalPayload(
   value: unknown,
 ): Record<string, unknown> | null {
@@ -1057,6 +1293,13 @@ export function normalizeStatementResult(
       ? payload.warnings.map(String)
       : [];
 
+  const correctionHistory =
+    Array.isArray(payload.correction_history)
+      ? payload.correction_history.map(
+          normalizeCorrectionHistoryEntry,
+        )
+      : [];
+
   return {
     schema_version:
       asString(
@@ -1086,6 +1329,9 @@ export function normalizeStatementResult(
       ),
 
     reconciliation,
+
+    correction_history:
+      correctionHistory,
 
     transaction_count:
       Math.max(
@@ -1617,17 +1863,36 @@ function getFilenameFromContentDisposition(
   return filenameMatch?.[1]?.trim() ?? null;
 }
 
-function ensurePdfFilename(filename: string): string {
-  const trimmed = filename.trim() || "statement.pdf";
+function ensureStatementFilename(
+  filename: string,
+  contentType: string,
+): string {
+  const trimmed = filename.trim() || "statement";
+  const lower = trimmed.toLowerCase();
 
-  return trimmed.toLowerCase().endsWith(".pdf")
-    ? trimmed
-    : `${trimmed}.pdf`;
+  if (
+    lower.endsWith(".pdf") ||
+    lower.endsWith(".jpg") ||
+    lower.endsWith(".jpeg") ||
+    lower.endsWith(".png")
+  ) {
+    return trimmed;
+  }
+
+  if (contentType.includes("image/jpeg")) {
+    return `${trimmed}.jpg`;
+  }
+
+  if (contentType.includes("image/png")) {
+    return `${trimmed}.png`;
+  }
+
+  return `${trimmed}.pdf`;
 }
 
 export async function getStoredStatementFile(
   statementId: string,
-  fallbackFilename = "statement.pdf",
+  fallbackFilename = "statement",
 ): Promise<File> {
   const response = await fetch(
     `${API_BASE_URL}/statements/${statementId}/file`,
@@ -1640,7 +1905,7 @@ export async function getStoredStatementFile(
   if (!response.ok) {
     throw await parseError(
       response,
-      "The stored statement PDF could not be loaded.",
+      "The stored statement file could not be loaded.",
     );
   }
 
@@ -1648,7 +1913,7 @@ export async function getStoredStatementFile(
 
   if (blob.size === 0) {
     throw new Error(
-      "The stored statement PDF is empty.",
+      "The stored statement file is empty.",
     );
   }
 
@@ -1657,14 +1922,15 @@ export async function getStoredStatementFile(
       response.headers.get("Content-Disposition"),
     );
 
-  const filename = ensurePdfFilename(
-    responseFilename ?? fallbackFilename,
-  );
-
   const contentType =
     blob.type ||
     response.headers.get("Content-Type") ||
     "application/pdf";
+
+  const filename = ensureStatementFilename(
+    responseFilename ?? fallbackFilename,
+    contentType,
+  );
 
   return new File(
     [blob],
@@ -1827,4 +2093,139 @@ export async function deleteAllStatements(): Promise<void> {
       "Statement history could not be cleared.",
     );
   }
+}
+
+// ============================================================
+// Authentication
+// ============================================================
+
+export interface AuthenticatedUser {
+  user_id: string;
+  email: string;
+  display_name: string;
+}
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+  remember_me: boolean;
+}
+
+export interface RegisterRequest {
+  display_name: string;
+  email: string;
+  password: string;
+  remember_me: boolean;
+}
+
+export interface LoginResponse {
+  authenticated: boolean;
+  user: AuthenticatedUser;
+  expires_at: string;
+}
+
+export interface RegisterResponse {
+  authenticated: boolean;
+  user: AuthenticatedUser;
+  expires_at: string;
+}
+
+export interface CurrentUserResponse {
+  authenticated: boolean;
+  user: AuthenticatedUser;
+  expires_at: string;
+}
+
+export interface LogoutResponse {
+  authenticated: boolean;
+  message: string;
+}
+
+export async function registerUser(
+  credentials: RegisterRequest,
+): Promise<RegisterResponse> {
+  const response = await fetch(
+    `${API_BASE_URL}/auth/register`,
+    {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(credentials),
+    },
+  );
+
+  if (!response.ok) {
+    throw await parseError(
+      response,
+      "Unable to create your account.",
+    );
+  }
+
+  return response.json() as Promise<RegisterResponse>;
+}
+
+export async function loginUser(
+  credentials: LoginRequest,
+): Promise<LoginResponse> {
+  const response = await fetch(
+    `${API_BASE_URL}/auth/login`,
+    {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(credentials),
+    },
+  );
+
+  if (!response.ok) {
+    throw await parseError(
+      response,
+      "Unable to sign in.",
+    );
+  }
+
+  return response.json() as Promise<LoginResponse>;
+}
+
+export async function getCurrentUser(): Promise<CurrentUserResponse> {
+  const response = await fetch(
+    `${API_BASE_URL}/auth/me`,
+    {
+      method: "GET",
+      credentials: "include",
+      cache: "no-store",
+    },
+  );
+
+  if (!response.ok) {
+    throw await parseError(
+      response,
+      "Authentication required.",
+    );
+  }
+
+  return response.json() as Promise<CurrentUserResponse>;
+}
+
+export async function logoutUser(): Promise<LogoutResponse> {
+  const response = await fetch(
+    `${API_BASE_URL}/auth/logout`,
+    {
+      method: "POST",
+      credentials: "include",
+    },
+  );
+
+  if (!response.ok) {
+    throw await parseError(
+      response,
+      "Unable to sign out.",
+    );
+  }
+
+  return response.json() as Promise<LogoutResponse>;
 }

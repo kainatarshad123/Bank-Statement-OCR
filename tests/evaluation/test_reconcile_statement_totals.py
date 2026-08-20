@@ -279,3 +279,101 @@ def test_result_serialization() -> None:
     assert serialized["total_credits"] == "75.00"
     assert serialized["balance_difference"] == "0.00"
     assert serialized["status"] == "reconciled"
+
+def test_missing_opening_with_consistent_running_balances_is_partially_reconciled(
+) -> None:
+    transactions = [
+        build_debit(
+            1,
+            "10.00",
+            "90.00",
+        ),
+        build_credit(
+            2,
+            "5.00",
+            "95.00",
+        ),
+        build_debit(
+            3,
+            "15.00",
+            "80.00",
+        ),
+    ]
+
+    result = reconcile_statement_totals(
+        transactions,
+        opening_balance=None,
+        closing_balance="80.00",
+        currency="USD",
+    )
+
+    assert result.status == "review_required"
+
+    assert result.checked_balance_count == 2
+    assert result.matched_balance_count == 2
+    assert result.mismatched_balance_count == 0
+
+    assert result.is_reconciled is True
+    assert result.verification_scope == "partial"
+
+    assert (
+        result.as_dict()["verification_scope"]
+        == "partial"
+    )
+
+    assert "opening_balance_missing" in result.warnings
+
+    assert (
+        "previous_balance_unavailable_at_index_1"
+        in result.warnings
+    )
+
+
+def test_missing_opening_without_usable_balance_checks_is_not_reconciled(
+) -> None:
+    result = reconcile_statement_totals(
+        [
+            build_debit(
+                1,
+                "10.00",
+            )
+        ],
+        opening_balance=None,
+        closing_balance="90.00",
+        currency="USD",
+    )
+
+    assert result.status == "review_required"
+    assert result.checked_balance_count == 0
+    assert result.is_reconciled is False
+    assert result.verification_scope == "none"
+
+
+def test_missing_transaction_amount_does_not_become_partial_reconciliation(
+) -> None:
+    result = reconcile_statement_totals(
+        [
+            build_unknown(1),
+            build_credit(
+                2,
+                "50.00",
+                "150.00",
+            ),
+        ],
+        opening_balance="100.00",
+        closing_balance="150.00",
+        currency="USD",
+    )
+
+    assert result.status == "review_required"
+
+    assert result.checked_balance_count == 1
+    assert result.matched_balance_count == 1
+    assert result.mismatched_balance_count == 0
+
+    assert result.is_reconciled is False
+
+    assert (
+        "transaction_amount_missing_at_index_1"
+        in result.warnings
+    )

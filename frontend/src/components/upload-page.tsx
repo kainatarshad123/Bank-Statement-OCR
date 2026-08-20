@@ -7,7 +7,6 @@ import {
   FileCheck2,
   LockKeyhole,
   LogOut,
-  ScanLine,
   ShieldCheck,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -55,7 +54,12 @@ export function UploadPage() {
           aria-label="Return to Recon dashboard"
         >
           <span className={styles.logo} aria-hidden="true">
-            <ScanLine size={21} />
+            <span />
+            <span />
+            <span />
+            <span />
+            <span />
+            <span />
           </span>
 
           <span className={styles.brandBlock}>
@@ -169,7 +173,9 @@ export function UploadPage() {
               <LockKeyhole size={17} />
               <div>
                 <strong>Private processing</strong>
-                <span>Your statement stays within your configured system.</span>
+                <span>
+                  Your statement stays within your configured system.
+                </span>
               </div>
             </article>
 
@@ -177,7 +183,9 @@ export function UploadPage() {
               <ShieldCheck size={17} />
               <div>
                 <strong>Balance verification</strong>
-                <span>Opening, closing, debit, and credit totals are checked.</span>
+                <span>
+                  Opening, closing, debit, and credit totals are checked.
+                </span>
               </div>
             </article>
 
@@ -185,7 +193,9 @@ export function UploadPage() {
               <FileCheck2 size={17} />
               <div>
                 <strong>Source-grounded review</strong>
-                <span>Extracted values can be checked against the original PDF.</span>
+                <span>
+                  Extracted values can be checked against the original PDF.
+                </span>
               </div>
             </article>
           </section>

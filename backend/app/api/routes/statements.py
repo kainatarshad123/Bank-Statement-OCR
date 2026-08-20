@@ -43,9 +43,17 @@ from backend.app.schemas.corrections import (
     TransactionDeletionResponse,
 )
 from backend.app.services.file_storage import (
-    delete_stored_pdf,
-    validate_and_store_pdf,
+    delete_stored_statement,
+    validate_and_store_statement,
 )
+
+# Backward-compatible route-level alias.
+#
+# Existing backend integration tests monkeypatch
+# ``statement_routes.validate_and_store_pdf`` directly. Keep that public
+# symbol while pointing it at the new PDF/JPG/PNG-aware storage function.
+# New code should use ``validate_and_store_statement`` at the service layer.
+validate_and_store_pdf = validate_and_store_statement
 from backend.app.services.processing_jobs import (
     clear_processing_jobs,
     create_processing_job,
@@ -75,16 +83,29 @@ router = APIRouter(
 )
 
 
-def _resolve_stored_pdf_path(
+def _resolve_stored_statement_path(
     stored_filename: str,
 ) -> Path:
-    """Resolve one stored PDF while preventing path traversal."""
+    """Resolve one stored statement file while preventing path traversal."""
 
     settings = get_settings()
     settings.ensure_storage_directories()
 
+    safe_filename = Path(stored_filename).name
+    suffix = Path(safe_filename).suffix.lower()
+
+    if (
+        not stored_filename
+        or safe_filename != stored_filename
+        or suffix not in settings.statement_extensions
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Stored filename is invalid.",
+        )
+
     upload_directory = settings.upload_directory.resolve()
-    candidate_path = (upload_directory / stored_filename).resolve()
+    candidate_path = (upload_directory / safe_filename).resolve()
 
     if candidate_path.parent != upload_directory:
         raise HTTPException(
@@ -95,10 +116,27 @@ def _resolve_stored_pdf_path(
     if not candidate_path.is_file():
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Stored statement PDF not found.",
+            detail="Stored statement file not found.",
         )
 
     return candidate_path
+
+
+def _default_media_type(path: Path) -> str:
+    """Return a safe media type when legacy metadata does not contain one."""
+
+    suffix = path.suffix.lower()
+
+    if suffix == ".pdf":
+        return "application/pdf"
+
+    if suffix in {".jpg", ".jpeg"}:
+        return "image/jpeg"
+
+    if suffix == ".png":
+        return "image/png"
+
+    return "application/octet-stream"
 
 
 def _model_to_dict(model: Any) -> dict[str, Any]:
@@ -259,13 +297,13 @@ def list_statements(
 
     if limit < 1 or limit > 200:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Limit must be between 1 and 200.",
         )
 
     if offset < 0:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Offset cannot be negative.",
         )
 
@@ -526,7 +564,7 @@ def get_statement(
 def get_statement_file(
     statement_id: str,
 ) -> FileResponse:
-    """Return the original stored statement PDF."""
+    """Return the original stored PDF/image statement."""
 
     with SessionLocal() as database:
         record = get_statement_record(
@@ -535,13 +573,16 @@ def get_statement_file(
         )
 
         if record is not None:
-            stored_path = _resolve_stored_pdf_path(
+            stored_path = _resolve_stored_statement_path(
                 record.stored_filename,
             )
 
             return FileResponse(
                 path=stored_path,
-                media_type=record.content_type or "application/pdf",
+                media_type=(
+                    record.content_type
+                    or _default_media_type(stored_path)
+                ),
                 filename=record.original_filename,
             )
 
@@ -560,17 +601,17 @@ def get_statement_file(
     if not isinstance(stored_filename, str) or not stored_filename:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Stored statement PDF metadata not found.",
+            detail="Stored statement file metadata not found.",
         )
 
-    stored_path = _resolve_stored_pdf_path(stored_filename)
+    stored_path = _resolve_stored_statement_path(stored_filename)
 
     return FileResponse(
         path=stored_path,
         media_type=(
             content_type
             if isinstance(content_type, str) and content_type
-            else "application/pdf"
+            else _default_media_type(stored_path)
         ),
         filename=(
             original_filename
@@ -656,7 +697,7 @@ def delete_statement(
     settings = get_settings()
 
     try:
-        pdf_deleted = delete_stored_pdf(
+        pdf_deleted = delete_stored_statement(
             stored_filename,
             settings,
         )
@@ -761,7 +802,7 @@ def add_statement_transaction(
 
     except ValueError as exc:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=str(exc),
         ) from exc
 
@@ -858,7 +899,7 @@ def correct_statement_transaction(
 
     if transaction_index < 1:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="transaction_index must be at least 1.",
         )
 
@@ -919,7 +960,7 @@ def correct_statement_transaction(
 
     except ValueError as exc:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=str(exc),
         ) from exc
 
@@ -1003,7 +1044,7 @@ def delete_statement_transaction(
 
     if transaction_index < 1:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="transaction_index must be at least 1.",
         )
 
@@ -1063,7 +1104,7 @@ def delete_statement_transaction(
 
     except ValueError as exc:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=str(exc),
         ) from exc
 
@@ -1183,7 +1224,7 @@ def delete_all_statements() -> dict[str, Any]:
 
     try:
         for record in records:
-            if delete_stored_pdf(
+            if delete_stored_statement(
                 record.stored_filename,
                 settings,
             ):

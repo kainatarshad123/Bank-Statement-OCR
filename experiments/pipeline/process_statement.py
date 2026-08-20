@@ -151,6 +151,8 @@ def _determine_processing_status(
     reconciliation_result: dict[str, Any],
     warnings: list[str],
 ) -> str:
+    """Determine the final statement processing status."""
+
     reconciliation = reconciliation_result[
         "reconciliation"
     ]
@@ -160,6 +162,21 @@ def _determine_processing_status(
 
     if metadata.get("review_status") == "review_required":
         return "review_required"
+
+    transactions = reconciliation_result.get(
+        "transactions",
+        [],
+    )
+
+    for transaction in transactions:
+        if not isinstance(transaction, dict):
+            continue
+
+        if transaction.get("status") in {
+            "review_required",
+            "invalid",
+        }:
+            return "review_required"
 
     if warnings:
         return "review_required"

@@ -118,15 +118,13 @@ def test_empty_source_text_is_rejected() -> None:
         build_transaction_source(line)
 
 
-def test_missing_bounding_box_is_rejected() -> None:
+def test_missing_bounding_box_is_allowed() -> None:
     line = build_line()
     line.pop("bounding_box")
 
-    with pytest.raises(
-        ValueError,
-        match="requires a bounding box",
-    ):
-        build_transaction_source(line)
+    source = build_transaction_source(line)
+
+    assert source.bounding_box is None
 
 
 def test_incomplete_bounding_box_is_rejected() -> None:

@@ -186,3 +186,119 @@ def test_original_parser_identifiers_are_not_exposed(
     assert "document_id" not in serialized
     assert "account_id" not in serialized
 
+@pytest.mark.parametrize(
+    "description",
+    (
+        "Opening balance",
+        "Starting balance",
+        "Balance Brought Forward",
+        "Balance B/F",
+        "Closing balance",
+        "Ending balance",
+        "Balance Carried Forward",
+        "Balance C/F",
+    ),
+)
+def test_balance_only_ledger_markers_are_not_transactions(
+    description: str,
+) -> None:
+    rows = [
+        {
+            "page_number": 1,
+            "description": description,
+            "balance": "100.00",
+        }
+    ]
+
+    normalized = normalize_transaction_records(
+        rows,
+        currency="USD",
+        statement_year=2026,
+        extraction_method="ocr",
+    )
+
+    assert normalized == []
+
+
+def test_balance_marker_words_do_not_remove_real_transaction(
+) -> None:
+    rows = [
+        {
+            "page_number": 1,
+            "date": "2026-08-02",
+            "description": "Opening balance adjustment",
+            "credit": "10.00",
+            "balance": "110.00",
+        }
+    ]
+
+    normalized = normalize_transaction_records(
+        rows,
+        currency="USD",
+        statement_year=2026,
+        extraction_method="ocr",
+    )
+
+    assert len(normalized) == 1
+
+    transaction = normalized[0]
+
+    assert transaction.transaction_index == 1
+    assert transaction.description == (
+        "Opening balance adjustment"
+    )
+    assert str(transaction.credit) == "10.00"
+    assert transaction.debit is None
+    assert str(transaction.balance) == "110.00"
+
+
+def test_balance_marker_filter_renumbers_transactions(
+) -> None:
+    rows = [
+        {
+            "page_number": 1,
+            "description": "Starting balance",
+            "balance": "100.00",
+        },
+        {
+            "page_number": 1,
+            "date": "2026-08-02",
+            "description": "Card purchase",
+            "debit": "5.00",
+            "balance": "95.00",
+        },
+        {
+            "page_number": 1,
+            "description": "Balance Carried Forward",
+            "balance": "95.00",
+        },
+        {
+            "page_number": 1,
+            "date": "2026-08-03",
+            "description": "Salary payment",
+            "credit": "10.00",
+            "balance": "105.00",
+        },
+    ]
+
+    normalized = normalize_transaction_records(
+        rows,
+        currency="USD",
+        statement_year=2026,
+        extraction_method="ocr",
+    )
+
+    assert len(normalized) == 2
+
+    assert [
+        transaction.transaction_index
+        for transaction in normalized
+    ] == [1, 2]
+
+    assert [
+        transaction.description
+        for transaction in normalized
+    ] == [
+        "Card purchase",
+        "Salary payment",
+    ]

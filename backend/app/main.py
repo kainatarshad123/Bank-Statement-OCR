@@ -8,6 +8,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.responses import Response
+from backend.app.api.routes.auth import router as auth_router
 
 from backend.app.api.routes.health import router as health_router
 from backend.app.api.routes.statements import router as statements_router
@@ -61,6 +62,11 @@ app.add_middleware(
 
 app.include_router(
     health_router,
+    prefix=settings.api_prefix,
+)
+
+app.include_router(
+    auth_router,
     prefix=settings.api_prefix,
 )
 

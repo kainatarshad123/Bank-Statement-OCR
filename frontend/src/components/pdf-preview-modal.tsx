@@ -14,6 +14,7 @@ import {
   useEffect,
   useState,
 } from "react";
+import { createPortal } from "react-dom";
 import {
   Document,
   Page,
@@ -24,6 +25,7 @@ import { SourceEvidencePanel } from "@/components/source-evidence-panel";
 import type {
   BoundingBox,
   StatementTransaction,
+  TransactionSource,
 } from "@/lib/api";
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(
@@ -35,7 +37,20 @@ const PDF_DOCUMENT_OPTIONS = {
   cMapUrl: "/cmaps/",
   cMapPacked: true,
   standardFontDataUrl: "/standard_fonts/",
+  useSystemFonts: true,
 } as const;
+
+function isSupportedImageFile(file: File): boolean {
+  const lowerName = file.name.toLowerCase();
+
+  return (
+    file.type === "image/jpeg" ||
+    file.type === "image/png" ||
+    lowerName.endsWith(".jpg") ||
+    lowerName.endsWith(".jpeg") ||
+    lowerName.endsWith(".png")
+  );
+}
 
 interface PdfPreviewModalProps {
   file: File;
@@ -85,32 +100,71 @@ function clamp(
 function calculateOverlayStyle(
   boundingBox: BoundingBox,
   loadedPage: LoadedPage,
+  source: TransactionSource,
 ): CSSProperties {
-  const left =
-    (boundingBox.x0 /
-      loadedPage.originalWidth) *
-    100;
+  const coordinates = [
+    boundingBox.x0,
+    boundingBox.y0,
+    boundingBox.x1,
+    boundingBox.y1,
+  ];
+
+  const normalizedCoordinates = coordinates.every(
+    (coordinate) =>
+      Number.isFinite(coordinate) &&
+      coordinate >= 0 &&
+      coordinate <= 1.0001,
+  );
+
+  const coordinateWidth = normalizedCoordinates
+    ? 1
+    : source.page_width && source.page_width > 0
+      ? source.page_width
+      : loadedPage.originalWidth;
+
+  const coordinateHeight = normalizedCoordinates
+    ? 1
+    : source.page_height && source.page_height > 0
+      ? source.page_height
+      : loadedPage.originalHeight;
+
+  const rawTop =
+    source.coordinate_origin
+      ?.trim()
+      .toLowerCase() === "bottom_left"
+      ? coordinateHeight - boundingBox.y1
+      : boundingBox.y0;
 
   const top =
-    (boundingBox.y0 /
-      loadedPage.originalHeight) *
-    100;
+    (rawTop / coordinateHeight) * 100;
 
-  const width =
-    ((boundingBox.x1 - boundingBox.x0) /
-      loadedPage.originalWidth) *
-    100;
-
-  const height =
+  const boxHeight =
     ((boundingBox.y1 - boundingBox.y0) /
-      loadedPage.originalHeight) *
+      coordinateHeight) *
     100;
+
+  const verticalPadding = Math.max(
+    0.18,
+    boxHeight * 0.3,
+  );
+
+  const paddedTop = clamp(
+    top - verticalPadding,
+    0,
+    99.2,
+  );
+
+  const paddedHeight = clamp(
+    boxHeight + verticalPadding * 2,
+    0.8,
+    100 - paddedTop,
+  );
 
   return {
-    left: `${clamp(left, 0, 100)}%`,
-    top: `${clamp(top, 0, 100)}%`,
-    width: `${clamp(width, 0.5, 100)}%`,
-    height: `${clamp(height, 0.5, 100)}%`,
+    left: "1.5%",
+    top: `${paddedTop}%`,
+    width: "97%",
+    height: `${paddedHeight}%`,
   };
 }
 
@@ -141,6 +195,12 @@ export function PdfPreviewModal({
 
   const [loadError, setLoadError] =
     useState<string | null>(null);
+
+  const [imageUrl, setImageUrl] =
+    useState<string | null>(null);
+
+  const imageInput =
+    isSupportedImageFile(file);
 
   const sourcePageNumber =
     transaction?.source.page_number ?? 1;
@@ -176,6 +236,46 @@ export function PdfPreviewModal({
       );
     };
   }, []);
+
+  useEffect(() => {
+    if (!open || !imageInput) {
+      setImageUrl(null);
+      return;
+    }
+
+    const objectUrl =
+      URL.createObjectURL(file);
+
+    setImageUrl(objectUrl);
+    setPageCount(1);
+    setManuallySelectedPage(null);
+    setLoadError(null);
+
+    return () => {
+      URL.revokeObjectURL(objectUrl);
+    };
+  }, [file, imageInput, open]);
+
+  useEffect(() => {
+    if (!open || typeof document === "undefined") {
+      return;
+    }
+
+    const previousBodyOverflow =
+      document.body.style.overflow;
+    const previousHtmlOverflow =
+      document.documentElement.style.overflow;
+
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow =
+        previousBodyOverflow;
+      document.documentElement.style.overflow =
+        previousHtmlOverflow;
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) {
@@ -230,6 +330,7 @@ export function PdfPreviewModal({
     setRotation(0);
     setLoadedPage(null);
     setLoadError(null);
+    setPageCount(0);
     onClose();
   }
 
@@ -279,7 +380,10 @@ export function PdfPreviewModal({
     );
   }
 
-  if (!open) {
+  if (
+    !open ||
+    typeof document === "undefined"
+  ) {
     return null;
   }
 
@@ -294,12 +398,17 @@ export function PdfPreviewModal({
       pageNumber &&
     rotation === 0;
 
-  return (
+  return createPortal(
     <div
       className="pdf-source-overlay"
       role="dialog"
       aria-modal="true"
-      aria-label="Statement PDF source preview"
+      aria-label="Statement source preview"
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 1000,
+      }}
     >
       <div className="pdf-source-modal">
         <header className="pdf-source-header">
@@ -310,9 +419,11 @@ export function PdfPreviewModal({
               <strong>{file.name}</strong>
 
               <span>
-                {pageCount > 0
-                  ? `${pageCount} pages`
-                  : "Loading document"}
+                {imageInput
+                  ? "Statement image"
+                  : pageCount > 0
+                    ? `${pageCount} pages`
+                    : "Loading document"}
               </span>
             </div>
           </div>
@@ -398,12 +509,74 @@ export function PdfPreviewModal({
                 <FileSearch size={28} />
 
                 <strong>
-                  PDF preview could not be
+                  Statement preview could not be
                   loaded
                 </strong>
 
                 <span>{loadError}</span>
               </div>
+            ) : imageInput ? (
+              imageUrl ? (
+                <div className="pdf-page-stage">
+                  <img
+                    src={imageUrl}
+                    alt={`Statement source: ${file.name}`}
+                    style={{
+                      display: "block",
+                      width: `${pageWidth * zoom}px`,
+                      height: "auto",
+                      transform:
+                        rotation === 0
+                          ? undefined
+                          : `rotate(${rotation}deg)`,
+                      transformOrigin: "center center",
+                    }}
+                    onLoad={(event) => {
+                      const image =
+                        event.currentTarget;
+
+                      setLoadedPage({
+                        originalWidth:
+                          image.naturalWidth,
+                        originalHeight:
+                          image.naturalHeight,
+                      });
+
+                      setPageCount(1);
+                      setLoadError(null);
+                    }}
+                    onError={() => {
+                      setLoadError(
+                        "The statement image could not be rendered.",
+                      );
+                    }}
+                  />
+
+                  {shouldShowOverlay && (
+                    <div
+                      className="pdf-source-highlight"
+                      style={calculateOverlayStyle(
+                        boundingBox,
+                        loadedPage,
+                        transaction.source,
+                      )}
+                    >
+                      <span>
+                        Selected transaction
+                      </span>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="pdf-source-loading">
+                  <LoaderCircle
+                    className="spinning"
+                    size={26}
+                  />
+
+                  <span>Loading image</span>
+                </div>
+              )
             ) : (
               <Document
                 file={file}
@@ -483,6 +656,7 @@ export function PdfPreviewModal({
                       style={calculateOverlayStyle(
                         boundingBox,
                         loadedPage,
+                        transaction.source,
                       )}
                     >
                       <span>
@@ -500,6 +674,7 @@ export function PdfPreviewModal({
           />
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

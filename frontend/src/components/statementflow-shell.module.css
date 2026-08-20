@@ -4,9 +4,9 @@
   --line: #d9e0da;
   --paper: #ffffff;
   --canvas: #f4f6f2;
-  --teal: #0b514b;
-  --teal-deep: #073b37;
-  --teal-soft: #e3eeeb;
+  --teal: #11201c;
+  --teal-deep: #0a1512;
+  --teal-soft: #e8eeeb;
   --success: #2e7a4f;
   --success-soft: #e5f1e8;
   --warning: #946716;
@@ -39,8 +39,14 @@
   height: 48px;
   padding: 0 12px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  background: linear-gradient(105deg, var(--teal-deep), var(--teal));
-  box-shadow: 0 4px 14px rgba(7, 59, 55, 0.14);
+  background:
+    radial-gradient(
+      circle at 88% 12%,
+      rgba(143, 185, 178, 0.12),
+      transparent 280px
+    ),
+    #11201c;
+  box-shadow: 0 4px 14px rgba(10, 28, 23, 0.16);
   color: white;
   z-index: 40;
 }
@@ -308,7 +314,7 @@
   font-size: 12px;
   font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 8px 18px rgba(11, 81, 75, 0.16);
+  box-shadow: 0 8px 18px rgba(17, 32, 28, 0.16);
 }
 
 .newStatementButton:hover {
@@ -526,7 +532,7 @@
   min-height: 0;
   overflow: auto;
   background:
-    radial-gradient(circle at 92% 2%, rgba(11, 81, 75, 0.06), transparent 280px),
+    radial-gradient(circle at 92% 2%, rgba(17, 32, 28, 0.06), transparent 280px),
     var(--canvas);
 }
 
@@ -585,7 +591,7 @@
   font-size: 11px;
   font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 9px 20px rgba(11, 81, 75, 0.15);
+  box-shadow: 0 9px 20px rgba(17, 32, 28, 0.15);
 }
 
 .dashboardStats {
@@ -622,7 +628,7 @@
   width: 62px;
   height: 62px;
   border-radius: 0 0 0 100%;
-  background: rgba(11, 81, 75, 0.035);
+  background: rgba(17, 32, 28, 0.035);
 }
 
 .dashboardStats article > div:last-child {
@@ -1070,7 +1076,7 @@
 
 .analyticsStats span {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 8px;
   font-weight: 750;
   text-transform: uppercase;
 }
@@ -1266,11 +1272,16 @@
    Metrics remain in Processing Analytics.
    ========================================================= */
 
+.dashboardPage:not(.dashboardResultPage) {
+  gap: 9px;
+  padding-top: 14px;
+}
+
 .dashboardUploadHeading {
   display: grid;
   justify-items: center;
-  gap: 6px;
-  padding: 4px 0 2px;
+  gap: 4px;
+  padding: 0;
   text-align: center;
 }
 
@@ -1286,21 +1297,21 @@
   max-width: 760px;
   margin: 0;
   color: var(--ink);
-  font-size: clamp(28px, 3.5vw, 40px);
+  font-size: clamp(26px, 3vw, 35px);
   line-height: 1.06;
   letter-spacing: -0.045em;
 }
 
 .dashboardUploadHeading p {
-  max-width: 680px;
+  max-width: 920px;
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
-  line-height: 1.55;
+  font-size: 11px;
+  line-height: 1.45;
 }
 
 .dashboardUploadPanel {
-  width: min(900px, 100%);
+  width: min(1080px, 100%);
   margin: 0 auto;
   padding: 14px;
   border: 1px solid var(--line);
@@ -1331,9 +1342,9 @@
 }
 
 .dashboardUploadPanel :global(.drop-zone) {
-  min-height: 230px !important;
-  padding: 24px !important;
-  border: 1.5px dashed #8fb9b2 !important;
+  min-height: 190px !important;
+  padding: 18px !important;
+  border: 1.5px dashed #82958e !important;
   border-radius: 14px !important;
   background:
     linear-gradient(
@@ -1349,17 +1360,17 @@
 }
 
 .dashboardUploadPanel :global(.upload-icon) {
-  width: 48px !important;
-  height: 48px !important;
+  width: 44px !important;
+  height: 44px !important;
   border-radius: 13px !important;
   background: #ffffff !important;
   color: var(--teal) !important;
-  box-shadow: 0 7px 20px rgba(11, 81, 75, 0.08) !important;
+  box-shadow: 0 7px 20px rgba(17, 32, 28, 0.08) !important;
 }
 
 .dashboardUploadPanel :global(.drop-zone strong) {
-  margin-top: 10px !important;
-  font-size: 16px !important;
+  margin-top: 8px !important;
+  font-size: 15px !important;
 }
 
 .dashboardUploadPanel :global(.drop-zone span) {
@@ -1368,7 +1379,7 @@
 }
 
 .dashboardUploadPanel :global(.drop-zone small) {
-  margin-top: 10px !important;
+  margin-top: 7px !important;
   color: #8d9993 !important;
   font-size: 8px !important;
   font-weight: 850 !important;
@@ -1447,6 +1458,196 @@
   line-height: 1.4;
 }
 
+.aboutRecon {
+  display: grid;
+  width: min(1120px, 100%);
+  gap: 15px;
+  margin: 6px auto 0;
+  padding: 19px 20px 16px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8px 24px rgba(19, 35, 30, 0.045);
+}
+
+.aboutReconHeading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e5ebe6;
+}
+
+.aboutReconHeading > div:first-child {
+  display: grid;
+  max-width: 760px;
+  gap: 4px;
+}
+
+.aboutReconHeading > div:first-child > span {
+  color: var(--teal);
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.aboutReconHeading h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(18px, 2vw, 24px);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.aboutReconHeading p {
+  max-width: 720px;
+  margin: 1px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.aboutReconBadge {
+  display: grid;
+  min-width: 128px;
+  flex: 0 0 auto;
+  justify-items: end;
+  gap: 1px;
+  padding: 8px 10px;
+  border: 1px solid #dbe5df;
+  border-radius: 10px;
+  background: #f7faf7;
+}
+
+.aboutReconBadge strong {
+  color: var(--teal-deep);
+  font-size: 13px;
+  line-height: 1;
+}
+
+.aboutReconBadge span {
+  color: #7b8a83;
+  font-size: 8px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.reconWorkflow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.reconWorkflowStep {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 76px;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 11px;
+  border: 1px solid #e2e8e3;
+  border-radius: 11px;
+  background: #fbfcfa;
+}
+
+.reconWorkflowStep::after {
+  content: "→";
+  position: absolute;
+  top: 50%;
+  right: -8px;
+  z-index: 2;
+  display: grid;
+  width: 16px;
+  height: 16px;
+  place-items: center;
+  border: 1px solid #dce5df;
+  border-radius: 50%;
+  background: white;
+  color: #7b958f;
+  font-size: 9px;
+  font-weight: 800;
+  transform: translateY(-50%);
+}
+
+.reconWorkflowStep:nth-child(4n)::after,
+.reconWorkflowStep:last-child::after {
+  display: none;
+}
+
+.reconWorkflowCircle {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgba(17, 32, 28, 0.18);
+  border-radius: 50%;
+  background: var(--teal-soft);
+  color: var(--teal-deep);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.reconWorkflowCircle span {
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: 0.04em;
+}
+
+.reconWorkflowCopy {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+  padding-top: 1px;
+}
+
+.reconWorkflowCopy strong {
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 850;
+}
+
+.reconWorkflowCopy p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 8px;
+  line-height: 1.4;
+}
+
+.reconCapabilityStrip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-top: 1px;
+}
+
+.reconCapabilityStrip::before {
+  content: "Capabilities";
+  margin-right: 3px;
+  color: #89968f;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.reconCapabilityStrip span {
+  display: inline-flex;
+  min-height: 23px;
+  align-items: center;
+  padding: 0 7px;
+  border: 1px solid #e0e7e2;
+  border-radius: 999px;
+  background: #f8faf8;
+  color: #5c6d65;
+  font-size: 7px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
 .dashboardResultPage {
   width: min(1320px, 100%);
 }
@@ -1474,8 +1675,8 @@
   }
 
   .dashboardUploadPanel :global(.drop-zone) {
-    min-height: 210px !important;
-    padding: 20px 14px !important;
+    min-height: 180px !important;
+    padding: 16px 14px !important;
   }
 
   .dashboardTrustStrip {
@@ -1485,6 +1686,35 @@
   .dashboardTrustStrip article + article {
     border-top: 1px solid var(--line);
     border-left: 0;
+  }
+
+  .aboutRecon {
+    gap: 13px;
+    padding: 15px 12px;
+    border-radius: 13px;
+  }
+
+  .aboutReconHeading {
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 12px;
+  }
+
+  .aboutReconBadge {
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    justify-items: start;
+    gap: 6px;
+  }
+
+  .reconWorkflow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .reconWorkflowStep:nth-child(2n)::after {
+    display: none;
   }
 }
 
@@ -1497,9 +1727,9 @@
 .intelligenceScene {
   position: relative;
   display: grid;
-  width: min(980px, 100%);
-  min-height: 132px;
-  grid-template-columns: minmax(0, 1fr) 210px minmax(0, 1fr);
+  width: min(1080px, 100%);
+  min-height: 118px;
+  grid-template-columns: minmax(0, 1fr) 200px minmax(0, 1fr);
   align-items: center;
   gap: 8px;
   margin: -2px auto 0;
@@ -1512,14 +1742,14 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 330px;
-  height: 150px;
+  width: 280px;
+  height: 110px;
   border-radius: 50%;
   background:
     radial-gradient(
       circle,
-      rgba(11, 81, 75, 0.12) 0%,
-      rgba(11, 81, 75, 0.055) 35%,
+      rgba(17, 32, 28, 0.12) 0%,
+      rgba(17, 32, 28, 0.055) 35%,
       transparent 72%
     );
   filter: blur(12px);
@@ -1558,8 +1788,8 @@
   display: flex;
   flex: 0 0 max-content;
   align-items: center;
-  gap: 8px;
-  padding-right: 8px;
+  gap: 6px;
+  padding-right: 6px;
   animation: recon-signal-flow 24s linear infinite;
 }
 
@@ -1569,10 +1799,10 @@
 
 .signalTrack span {
   display: inline-flex;
-  min-height: 28px;
+  min-height: 24px;
   align-items: center;
-  padding: 0 10px;
-  border: 1px solid rgba(11, 81, 75, 0.16);
+  padding: 0 8px;
+  border: 1px solid rgba(17, 32, 28, 0.16);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.78);
   box-shadow:
@@ -1592,8 +1822,8 @@
 .orbStage {
   position: relative;
   display: grid;
-  width: 210px;
-  height: 132px;
+  width: 200px;
+  height: 118px;
   place-items: center;
   transform-style: preserve-3d;
 }
@@ -1601,11 +1831,11 @@
 .orbShadow {
   position: absolute;
   left: 50%;
-  bottom: 20px;
-  width: 86px;
-  height: 16px;
+  bottom: 18px;
+  width: 76px;
+  height: 13px;
   border-radius: 50%;
-  background: rgba(7, 59, 55, 0.18);
+  background: rgba(10, 21, 18, 0.18);
   filter: blur(10px);
   transform: translateX(-50%);
   animation: recon-shadow-breathe 4.6s ease-in-out infinite;
@@ -1615,7 +1845,7 @@
   position: absolute;
   top: 45%;
   left: 50%;
-  border: 1px solid rgba(11, 81, 75, 0.25);
+  border: 1px solid rgba(17, 32, 28, 0.25);
   border-radius: 50%;
   transform-style: preserve-3d;
 }
@@ -1641,7 +1871,7 @@
   border: 1px solid rgba(255, 255, 255, 0.8);
   border-radius: 50%;
   background: #5d9891;
-  box-shadow: 0 0 12px rgba(11, 81, 75, 0.42);
+  box-shadow: 0 0 12px rgba(17, 32, 28, 0.42);
 }
 
 .orbitRingOuter span:nth-child(1) {
@@ -1682,7 +1912,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  border: 1px solid rgba(11, 81, 75, 0.28);
+  border: 1px solid rgba(17, 32, 28, 0.28);
   border-radius: 50%;
   background:
     radial-gradient(
@@ -1690,12 +1920,12 @@
       rgba(255, 255, 255, 0.92) 0 9%,
       rgba(218, 240, 235, 0.68) 18%,
       rgba(78, 143, 134, 0.68) 52%,
-      rgba(7, 59, 55, 0.92) 100%
+      rgba(10, 21, 18, 0.92) 100%
     );
   box-shadow:
     inset -12px -12px 26px rgba(6, 53, 49, 0.22),
     inset 9px 8px 22px rgba(255, 255, 255, 0.28),
-    0 14px 32px rgba(11, 81, 75, 0.2);
+    0 14px 32px rgba(17, 32, 28, 0.2);
 }
 
 .orbGlass::before {
@@ -1765,7 +1995,7 @@
   border: 1px solid rgba(255, 255, 255, 0.9);
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.88);
-  box-shadow: 0 6px 16px rgba(7, 59, 55, 0.16);
+  box-shadow: 0 6px 16px rgba(10, 21, 18, 0.16);
   color: var(--teal);
   backdrop-filter: blur(8px);
 }
@@ -1790,7 +2020,7 @@
 
 .orbCaption {
   position: absolute;
-  bottom: 1px;
+  bottom: 2px;
   left: 50%;
   display: grid;
   width: max-content;
@@ -1822,14 +2052,14 @@
 .dashboardUploadPanel::before {
   content: "";
   position: absolute;
-  top: -18px;
+  top: -10px;
   left: 50%;
   width: 1px;
-  height: 18px;
+  height: 10px;
   background: linear-gradient(
     180deg,
-    rgba(11, 81, 75, 0),
-    rgba(11, 81, 75, 0.22)
+    rgba(17, 32, 28, 0),
+    rgba(17, 32, 28, 0.22)
   );
   pointer-events: none;
 }
@@ -1938,26 +2168,26 @@
 
 @media (max-width: 900px) {
   .intelligenceScene {
-    min-height: 116px;
-    grid-template-columns: minmax(0, 1fr) 178px minmax(0, 1fr);
+    min-height: 90px;
+    grid-template-columns: minmax(0, 1fr) 170px minmax(0, 1fr);
   }
 
   .orbStage {
-    width: 178px;
-    height: 116px;
-    transform: scale(0.92);
+    width: 170px;
+    height: 90px;
+    transform: scale(0.9);
   }
 
   .signalTrack span {
-    min-height: 26px;
-    padding-inline: 9px;
+    min-height: 23px;
+    padding-inline: 8px;
     font-size: 8px;
   }
 }
 
 @media (max-width: 640px) {
   .intelligenceScene {
-    min-height: 112px;
+    min-height: 88px;
     grid-template-columns: 1fr;
   }
 
@@ -1968,11 +2198,11 @@
   }
 
   .signalRailLeft {
-    top: 17px;
+    top: 12px;
   }
 
   .signalRailRight {
-    bottom: 17px;
+    bottom: 12px;
   }
 
   .orbStage {
@@ -2005,203 +2235,3257 @@
 
 
 /* =========================================================
-   COMPACT LAPTOP 3D HERO
-   Keeps the Recon animation visible without pushing the
-   upload area below the fold.
+   SIMPLE RECON DASHBOARD POLISH
+   Compact upload + tiny trust pills + 3-step staggered workflow.
+   UI-only overrides; processing behavior is unchanged.
    ========================================================= */
 
-@media (min-width: 901px) {
-  .dashboardPage {
-    gap: 9px;
-    padding-top: 14px;
-    padding-bottom: 14px;
-  }
+.dashboardPage:not(.dashboardResultPage) {
+  gap: 12px;
+  padding-top: 14px;
+}
 
-  .dashboardUploadHeading {
-    gap: 3px;
-    padding: 0;
-  }
+.dashboardUploadPanel {
+  width: min(1080px, 100%);
+  max-width: 100%;
+  padding: 10px;
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(19, 35, 30, 0.045);
+}
 
-  .dashboardUploadHeading h1 {
-    font-size: clamp(27px, 2.5vw, 34px);
-  }
+.dashboardUploadPanel::before {
+  height: 8px;
+  top: -8px;
+}
 
-  .dashboardUploadHeading p {
-    max-width: 650px;
-    font-size: 10px;
-    line-height: 1.4;
-  }
+.dashboardUploadPanel :global(.drop-zone) {
+  min-height: 138px !important;
+  padding: 14px 16px !important;
+  border-width: 1px !important;
+  border-radius: 12px !important;
+  background: rgba(227, 238, 235, 0.56) !important;
+}
 
-  .intelligenceScene {
-    min-height: 76px;
-    height: 76px;
-    grid-template-columns: minmax(0, 1fr) 150px minmax(0, 1fr);
-    margin: -2px auto -1px;
-  }
+.dashboardUploadPanel :global(.upload-icon) {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 11px !important;
+  box-shadow: 0 5px 15px rgba(17, 32, 28, 0.07) !important;
+}
 
-  .sceneGlow {
-    width: 240px;
-    height: 92px;
-  }
+.dashboardUploadPanel :global(.upload-icon svg) {
+  width: 21px;
+  height: 21px;
+}
 
-  .orbStage {
-    width: 150px;
-    height: 76px;
-    transform: scale(0.72);
-  }
+.dashboardUploadPanel :global(.drop-zone strong) {
+  margin-top: 6px !important;
+  font-size: 14px !important;
+}
 
-  .orbCaption {
-    bottom: -13px;
-  }
+.dashboardUploadPanel :global(.drop-zone > span) {
+  margin-top: 1px;
+  font-size: 10px !important;
+}
 
-  .signalTrack span {
-    min-height: 24px;
-    padding: 0 8px;
-    font-size: 7px;
-  }
+.dashboardUploadPanel :global(.upload-meta) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
 
+.dashboardUploadPanel :global(.upload-meta span),
+.dashboardUploadPanel :global(.upload-meta small) {
+  display: inline-flex;
+  min-height: 22px;
+  align-items: center;
+  margin: 0 !important;
+  padding: 0 8px;
+  border: 1px solid #dbe5df;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  color: #687870 !important;
+  font-size: 7px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.dashboardUploadPanel :global(.upload-meta small) {
+  color: var(--teal-deep) !important;
+}
+
+.dashboardUploadPanel :global(.message-box) {
+  min-height: 34px;
+  margin-top: 7px !important;
+  padding: 7px 9px !important;
+  border-radius: 9px !important;
+  font-size: 9px !important;
+}
+
+.dashboardUploadPanel :global(.message-box svg) {
+  width: 15px;
+  height: 15px;
+}
+
+.dashboardUploadPanel :global(.selected-file) {
+  margin-top: 7px !important;
+  padding: 8px 9px !important;
+  border-radius: 9px !important;
+}
+
+.dashboardTrustStrip {
+  display: flex;
+  width: min(1080px, 100%);
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  overflow: visible;
+  margin: 0 auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.dashboardTrustStrip article,
+.dashboardTrustStrip article + article {
+  display: inline-flex;
+  width: auto;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border: 1px solid #dfe6e1;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.dashboardTrustStrip svg {
+  width: 13px;
+  height: 13px;
+  margin: 0;
+}
+
+.dashboardTrustStrip div {
+  display: block;
+}
+
+.dashboardTrustStrip strong {
+  font-size: 8px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.dashboardTrustStrip span {
+  display: none;
+}
+
+.aboutRecon {
+  display: grid;
+  width: min(1080px, 100%);
+  grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.25fr);
+  align-items: center;
+  gap: 34px;
+  margin: 8px auto 4px;
+  padding: 24px 28px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8px 24px rgba(19, 35, 30, 0.04);
+}
+
+.aboutReconHeading {
+  display: block;
+  padding: 0;
+  border: 0;
+}
+
+.aboutReconHeading > div:first-child {
+  display: grid;
+  max-width: 320px;
+  gap: 6px;
+}
+
+.aboutReconHeading > div:first-child > span {
+  font-size: 8px;
+}
+
+.aboutReconHeading h2 {
+  font-size: clamp(21px, 2.3vw, 28px);
+  line-height: 1.08;
+}
+
+.aboutReconHeading p {
+  max-width: 300px;
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.reconWorkflow {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3px;
+  padding: 2px 0;
+}
+
+.reconWorkflow::before {
+  content: "";
+  position: absolute;
+  top: 31px;
+  bottom: 31px;
+  left: 20px;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    rgba(17, 32, 28, 0.08),
+    rgba(17, 32, 28, 0.34),
+    rgba(17, 32, 28, 0.08)
+  );
+  transform: scaleY(0);
+  transform-origin: top;
+  animation: recon-workflow-line 700ms ease 180ms forwards;
+}
+
+.reconWorkflowStep {
+  position: relative;
+  display: grid;
+  min-height: 70px;
+  grid-template-columns: 42px minmax(0, 1fr);
+  align-items: center;
+  gap: 11px;
+  padding: 7px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  opacity: 0;
+  transform: translateX(12px);
+  animation: recon-workflow-step-in 430ms ease forwards;
+}
+
+.reconWorkflowStep:nth-child(1) {
+  animation-delay: 140ms;
+}
+
+.reconWorkflowStep:nth-child(2) {
+  animation-delay: 360ms;
+}
+
+.reconWorkflowStep:nth-child(3) {
+  animation-delay: 580ms;
+}
+
+.reconWorkflowStep::after {
+  display: none;
+}
+
+.reconWorkflowCircle {
+  position: relative;
+  z-index: 1;
+  width: 40px;
+  height: 40px;
+  border-color: rgba(17, 32, 28, 0.2);
+  background: #ffffff;
+  box-shadow: 0 5px 14px rgba(17, 32, 28, 0.07);
+}
+
+.reconWorkflowCircle span {
+  color: var(--teal-deep);
+  font-size: 9px;
+}
+
+.reconWorkflowCopy {
+  gap: 3px;
+  padding: 0;
+}
+
+.reconWorkflowCopy strong {
+  font-size: 12px;
+}
+
+.reconWorkflowCopy p {
+  max-width: 430px;
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+@keyframes recon-workflow-step-in {
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes recon-workflow-line {
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@media (max-width: 760px) {
   .dashboardUploadPanel {
-    padding: 10px;
+    width: min(620px, 100%);
+    padding: 8px;
   }
 
   .dashboardUploadPanel :global(.drop-zone) {
-    min-height: 175px !important;
-    padding: 16px !important;
+    min-height: 128px !important;
+    padding: 12px !important;
   }
 
-  .dashboardUploadPanel :global(.upload-icon) {
-    width: 42px !important;
-    height: 42px !important;
+  .dashboardTrustStrip {
+    width: min(620px, 100%);
   }
 
-  .dashboardUploadPanel :global(.drop-zone strong) {
-    margin-top: 6px !important;
-    font-size: 14px !important;
+  .aboutRecon {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 20px 18px;
   }
 
-  .dashboardUploadPanel :global(.drop-zone span) {
-    font-size: 10px !important;
+  .aboutReconHeading > div:first-child,
+  .aboutReconHeading p {
+    max-width: none;
   }
 
-  .dashboardUploadPanel :global(.drop-zone small) {
-    margin-top: 6px !important;
-    font-size: 7px !important;
+  .reconWorkflowStep {
+    min-height: 64px;
+  }
+}
+
+@media (max-width: 520px) {
+  .dashboardTrustStrip {
+    gap: 5px;
   }
 
-  .dashboardTrustStrip article {
-    padding: 9px 11px;
+  .dashboardTrustStrip article,
+  .dashboardTrustStrip article + article {
+    padding: 5px 7px;
   }
 
-  .dashboardTrustStrip strong {
-    font-size: 9px;
+  .aboutRecon {
+    padding: 17px 14px;
   }
 
-  .dashboardTrustStrip span {
-    font-size: 7px;
+  .reconWorkflowCopy p {
+    font-size: 8.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reconWorkflow::before,
+  .reconWorkflowStep {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+
+  .reconWorkflow::before {
+    transform: scaleY(1);
+  }
+}
+
+/* =========================================================
+   SHELL LAYOUT STABILIZATION
+   Prevents horizontal drift/clipping while keeping the
+   desktop sidebar, responsive layout, upload width and orb.
+   ========================================================= */
+
+.appShell,
+.appShell * {
+  box-sizing: border-box;
+}
+
+.appShell {
+  width: 100%;
+  max-width: 100vw;
+  overflow: hidden;
+}
+
+.sidebar {
+  width: 100%;
+  min-width: 0;
+}
+
+.mainArea {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.dashboardPage {
+  width: min(1240px, 100%);
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+}
+
+.dashboardUploadPanel,
+.dashboardTrustStrip,
+.aboutRecon,
+.intelligenceScene {
+  max-width: 100%;
+}
+
+.dashboardUploadPanel {
+  width: min(1080px, 100%);
+}
+
+.dashboardTrustStrip {
+  width: min(1080px, 100%);
+}
+
+.aboutRecon {
+  width: min(1080px, 100%);
+}
+
+@media (min-width: 901px) {
+  .appShell:not(.sidebarCollapsed) {
+    grid-template-columns: 248px minmax(0, 1fr);
+  }
+
+  .sidebar {
+    transform: none;
+  }
+}
+
+@media (max-width: 1040px) and (min-width: 901px) {
+  .appShell:not(.sidebarCollapsed) {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .dashboardUploadPanel,
+  .dashboardTrustStrip,
+  .aboutRecon {
+    width: 100%;
+  }
+
+  .intelligenceScene {
+    width: 100%;
+  }
+}
+
+/* =========================================================
+   RECON ORB — COMPACT HERO
+   A single clean animated emblem with no dedicated empty row.
+   ========================================================= */
+
+.intelligenceScene {
+  position: relative;
+  display: grid;
+  width: 150px;
+  min-height: 72px;
+  height: 72px;
+  grid-template-columns: 1fr;
+  place-items: center;
+  gap: 0;
+  margin: -2px auto -2px;
+  overflow: visible;
+  perspective: 900px;
+  isolation: isolate;
+  z-index: 3;
+}
+
+.signalRail,
+.signalRailLeft,
+.signalRailRight,
+.signalTrack,
+.orbNode,
+.orbCaption,
+.orbitRingMiddle {
+  display: none !important;
+}
+
+.sceneGlow {
+  top: 50%;
+  left: 50%;
+  width: 132px;
+  height: 62px;
+  background:
+    radial-gradient(
+      circle,
+      rgba(17, 32, 28, 0.12) 0%,
+      rgba(17, 32, 28, 0.045) 45%,
+      transparent 74%
+    );
+  filter: blur(11px);
+  transform: translate(-50%, -50%);
+}
+
+.orbStage {
+  position: relative;
+  display: grid;
+  width: 120px;
+  height: 72px;
+  place-items: center;
+  background: transparent;
+  transform: none !important;
+  transform-style: preserve-3d;
+}
+
+.orbShadow {
+  left: 50%;
+  bottom: 4px;
+  width: 54px;
+  height: 8px;
+  opacity: 0.58;
+  filter: blur(8px);
+}
+
+.orbCore {
+  width: 62px;
+  height: 62px;
+  margin: 0;
+  animation: recon-core-float 5.2s ease-in-out infinite;
+}
+
+.orbGlass {
+  border-color: rgba(17, 32, 28, 0.22);
+  background:
+    radial-gradient(
+      circle at 31% 22%,
+      rgba(255, 255, 255, 0.96) 0 8%,
+      rgba(222, 241, 237, 0.75) 19%,
+      rgba(83, 151, 141, 0.78) 53%,
+      rgba(10, 21, 18, 0.96) 100%
+    );
+  box-shadow:
+    inset -9px -9px 20px rgba(6, 53, 49, 0.18),
+    inset 7px 6px 16px rgba(255, 255, 255, 0.29),
+    0 10px 24px rgba(17, 32, 28, 0.16);
+}
+
+.orbGlass::before {
+  inset: 6px;
+}
+
+.orbGlass::after {
+  top: 7px;
+  left: 12px;
+  width: 20px;
+  height: 9px;
+}
+
+.orbScan {
+  inset: 6px;
+}
+
+.orbDocument {
+  transform: translateZ(14px);
+}
+
+.orbitRing {
+  top: 50%;
+  left: 50%;
+}
+
+.orbitRingOuter {
+  display: block;
+  width: 92px;
+  height: 38px;
+  border-color: rgba(17, 32, 28, 0.22);
+  animation: recon-ring-outer 13s linear infinite;
+}
+
+.orbitRingOuter span {
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  display: block;
+  width: 5px;
+  height: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  border-radius: 50%;
+  background: #5d9891;
+  box-shadow: 0 0 7px rgba(17, 32, 28, 0.26);
+}
+
+.dashboardUploadPanel::before {
+  display: none;
+}
+
+/* Keep the hero compact: heading -> orb -> upload with no dead space. */
+.dashboardPage:not(.dashboardResultPage) {
+  gap: 8px;
+}
+
+@media (max-width: 900px) {
+  .intelligenceScene {
+    width: 138px;
+    min-height: 66px;
+    height: 66px;
+  }
+
+  .orbStage {
+    width: 112px;
+    height: 66px;
+  }
+
+  .orbCore {
+    width: 58px;
+    height: 58px;
+  }
+
+  .orbitRingOuter {
+    width: 84px;
+    height: 34px;
+  }
+}
+
+@media (max-width: 640px) {
+  .intelligenceScene {
+    width: 128px;
+    min-height: 62px;
+    height: 62px;
+    margin: -2px auto -3px;
+  }
+
+  .orbStage {
+    width: 104px;
+    height: 62px;
+  }
+
+  .orbCore {
+    width: 54px;
+    height: 54px;
+  }
+
+  .orbitRingOuter {
+    width: 78px;
+    height: 32px;
+  }
+}
+/* =========================================================
+   RECON LANDING ADDITIONS
+   Additive-only dashboard sections inspired by the existing
+   Recon visual language. Core shell, upload, processing,
+   history, analytics, and workspace behavior are unchanged.
+   ========================================================= */
+
+.uploadSignalStrip {
+  display: flex;
+  width: min(940px, 100%);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: -3px auto 1px;
+}
+
+.uploadSignalStrip > span {
+  display: inline-flex;
+  min-height: 29px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid #dce5df;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #4f6058;
+  font-size: 9px;
+  font-weight: 750;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 4px 13px rgba(19, 35, 30, 0.035);
+  animation: recon-signal-float 6s ease-in-out infinite;
+}
+
+.uploadSignalStrip > span svg {
+  flex: 0 0 auto;
+  color: var(--teal);
+}
+
+.uploadSignalStrip > span:nth-child(2n) {
+  animation-delay: -1.5s;
+}
+
+.uploadSignalStrip > span:nth-child(3n) {
+  animation-delay: -3s;
+}
+
+.sectionEyebrow {
+  color: var(--teal);
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.reconExtractionFeature {
+  display: grid;
+  width: min(1120px, 100%);
+  grid-template-columns: minmax(0, 0.9fr) minmax(440px, 1.1fr);
+  align-items: center;
+  gap: clamp(28px, 4vw, 54px);
+  margin: 12px auto 0;
+  padding: 34px 28px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 95% 8%, rgba(17, 32, 28, 0.055), transparent 240px),
+    rgba(255, 255, 255, 0.96);
+  box-shadow: 0 10px 28px rgba(19, 35, 30, 0.045);
+}
+
+.reconExtractionCopy {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+}
+
+.reconExtractionCopy h2,
+.reconCapabilities h2,
+.reconFaq h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(22px, 2.7vw, 34px);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+}
+
+.sectionIntroduction,
+.reconCapabilities header > p,
+.reconFaq header > p {
+  max-width: 650px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.extractionFeatureList {
+  display: grid;
+  gap: 15px;
+  margin-top: 14px;
+}
+
+.extractionFeatureList article {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 11px;
+  align-items: flex-start;
+}
+
+.featureIcon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid rgba(17, 32, 28, 0.13);
+  border-radius: 10px;
+  background: var(--teal-soft);
+  color: var(--teal);
+}
+
+.extractionFeatureList article > div:last-child {
+  display: grid;
+  gap: 4px;
+  padding-top: 1px;
+}
+
+.extractionFeatureList strong {
+  color: var(--ink);
+  font-size: 11px;
+}
+
+.extractionFeatureList p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.55;
+}
+
+.reconDemoCard {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #dce4df;
+  border-radius: 16px;
+  background: #f7f9f7;
+  box-shadow: 0 20px 42px rgba(19, 35, 30, 0.09);
+  transform: perspective(1000px) rotateY(-1deg);
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.reconDemoCard:hover {
+  transform: perspective(1000px) rotateY(0deg) translateY(-2px);
+  box-shadow: 0 24px 50px rgba(19, 35, 30, 0.12);
+}
+
+.demoDocumentHeader,
+.demoFileRow,
+.demoTransactionCard,
+.demoResultFooter {
+  border: 1px solid #dfe6e1;
+  background: #ffffff;
+}
+
+.demoDocumentHeader {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 11px;
+}
+
+.demoDocumentHeader > div {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.demoDocumentHeader > div > div {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.demoDocumentHeader strong {
+  color: var(--ink);
+  font-size: 11px;
+}
+
+.demoDocumentHeader small,
+.demoFileRow span {
+  color: var(--muted);
+  font-size: 8px;
+}
+
+.demoStatusDot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #45b77a;
+  box-shadow: 0 0 0 4px rgba(69, 183, 122, 0.1);
+}
+
+.demoFileType {
+  color: #8a9790;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.demoFileRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  margin-top: 8px;
+  padding: 10px 11px;
+  border-radius: 10px;
+  color: var(--teal);
+}
+
+.demoFileRow > div {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.demoFileRow strong {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.demoVerifiedBadge {
+  display: inline-flex;
+  min-height: 23px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--success-soft);
+  color: var(--success) !important;
+  font-size: 7px !important;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.demoTransactionCard {
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.demoTransactionCard > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 11px;
+  border-bottom: 1px solid #e3e8e4;
+}
+
+.demoTransactionCard > header > div {
+  display: grid;
+  gap: 2px;
+}
+
+.demoTransactionCard > header span {
+  color: var(--muted);
+  font-size: 7px;
+  font-weight: 750;
+  text-transform: uppercase;
+}
+
+.demoTransactionCard > header strong {
+  color: var(--ink);
+  font-size: 9px;
+}
+
+.demoTable {
+  display: grid;
+  min-width: 0;
+}
+
+.demoTableHeader,
+.demoTableRow {
+  display: grid;
+  grid-template-columns: 56px minmax(110px, 1fr) 72px 76px 58px;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+}
+
+.demoTableHeader {
+  border-bottom: 1px solid #e5eae6;
+  background: #f7f9f7;
+  color: #718078;
+  font-size: 7px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.demoTableRow {
+  min-height: 36px;
+  border-bottom: 1px solid #edf0ed;
+  color: #58665f;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 8px;
+}
+
+.demoTableRow:last-child {
+  border-bottom: 0;
+}
+
+.demoTableRow:hover {
+  background: #fafcfb;
+}
+
+.demoTableRow strong {
+  overflow: hidden;
+  color: var(--ink);
+  font-family: "IBM Plex Sans", Arial, sans-serif;
+  font-size: 8px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.demoVerifiedStatus,
+.demoReviewStatus {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 20px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-family: "IBM Plex Sans", Arial, sans-serif;
+  font-size: 7px;
+  font-weight: 800;
+}
+
+.demoVerifiedStatus {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.demoReviewStatus {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.demoResultFooter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 9px 10px;
+  border-radius: 10px;
+}
+
+.demoResultFooter span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #617168;
+  font-size: 7px;
+  font-weight: 750;
+}
+
+.demoResultFooter svg {
+  color: var(--teal);
+}
+
+.reconCapabilities {
+  display: grid;
+  width: min(1120px, 100%);
+  grid-template-columns: minmax(280px, 0.72fr) minmax(0, 1.28fr);
+  align-items: center;
+  gap: 28px;
+  margin: 0 auto;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.96);
+}
+
+.reconCapabilities > header,
+.reconFaq > header {
+  display: grid;
+  gap: 6px;
+}
+
+.reconCapabilities h2 {
+  font-size: clamp(20px, 2.2vw, 28px);
+}
+
+.capabilityCloud {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: flex-start;
+  gap: 7px;
+}
+
+.capabilityCloud > span {
+  display: inline-flex;
+  min-height: 31px;
+  align-items: center;
+  padding: 0 10px;
+  border: 1px solid #dce5df;
+  border-radius: 9px;
+  background: #f8faf8;
+  color: #52625a;
+  font-size: 8px;
+  font-weight: 750;
+  box-shadow: 0 4px 12px rgba(19, 35, 30, 0.025);
+  transition:
+    border-color 150ms ease,
+    background 150ms ease,
+    color 150ms ease,
+    transform 150ms ease;
+}
+
+.capabilityCloud > span:hover {
+  border-color: #9fc0ba;
+  background: var(--teal-soft);
+  color: var(--teal-deep);
+  transform: translateY(-1px);
+}
+
+.reconFaq {
+  display: grid;
+  width: min(1120px, 100%);
+  grid-template-columns: minmax(280px, 0.7fr) minmax(0, 1.3fr);
+  gap: 34px;
+  margin: 0 auto;
+  padding: 30px 28px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.reconFaq h2 {
+  font-size: clamp(21px, 2.3vw, 30px);
+}
+
+.faqList {
+  display: grid;
+  align-content: start;
+  border-top: 1px solid #dfe5e0;
+}
+
+.faqItem {
+  border-bottom: 1px solid #dfe5e0;
+}
+
+.faqItem summary {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+
+.faqItem summary::-webkit-details-marker {
+  display: none;
+}
+
+.faqItem summary svg {
+  flex: 0 0 auto;
+  color: #75837b;
+  transition: transform 160ms ease;
+}
+
+.faqItem[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.faqAnswer {
+  padding: 0 28px 14px 0;
+}
+
+.faqAnswer p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+.reconFooter {
+  width: min(1120px, 100%);
+  margin: 2px auto 18px;
+  overflow: hidden;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 88% 12%, rgba(143, 185, 178, 0.14), transparent 280px),
+    #11201c;
+  color: #ffffff;
+  box-shadow: 0 18px 42px rgba(10, 28, 23, 0.14);
+}
+
+.footerMain {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.2fr);
+  gap: 46px;
+  padding: 30px;
+}
+
+.footerBrand {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.footerBrand > div:last-child {
+  display: grid;
+  gap: 6px;
+}
+
+.footerBrand strong {
+  font-size: 16px;
+  letter-spacing: -0.025em;
+}
+
+.footerBrand p {
+  max-width: 310px;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.58);
+  font-size: 9px;
+  line-height: 1.55;
+}
+
+.footerLogo {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.footerLogo::after {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ffffff;
+  content: "";
+}
+
+.footerLogo span {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  width: 8px;
+  height: 1px;
+  border-radius: 999px;
+  background: #b8d7d1;
+  transform-origin: 0 0;
+}
+
+.footerLogo span:nth-child(1) { transform: rotate(0deg) translateX(2px); }
+.footerLogo span:nth-child(2) { transform: rotate(60deg) translateX(2px); }
+.footerLogo span:nth-child(3) { transform: rotate(120deg) translateX(2px); }
+.footerLogo span:nth-child(4) { transform: rotate(180deg) translateX(2px); }
+.footerLogo span:nth-child(5) { transform: rotate(240deg) translateX(2px); }
+.footerLogo span:nth-child(6) { transform: rotate(300deg) translateX(2px); }
+
+.footerColumns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.footerColumns > div {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+}
+
+.footerColumns strong {
+  margin-bottom: 2px;
+  color: #ffffff;
+  font-size: 9px;
+}
+
+.footerColumns span {
+  color: rgba(255, 255, 255, 0.54);
+  font-size: 8px;
+}
+
+.footerBottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 14px 30px;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  color: rgba(255, 255, 255, 0.44);
+  font-size: 8px;
+}
+
+@keyframes recon-signal-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@media (max-width: 980px) {
+  .reconExtractionFeature,
+  .reconCapabilities,
+  .reconFaq {
+    grid-template-columns: 1fr;
+  }
+
+  .reconExtractionFeature {
+    gap: 26px;
+  }
+
+  .reconDemoCard {
+    transform: none;
+  }
+
+  .reconCapabilities,
+  .reconFaq {
+    gap: 20px;
+  }
+
+  .footerMain {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}
+
+@media (max-width: 700px) {
+  .uploadSignalStrip {
+    gap: 6px;
+  }
+
+  .uploadSignalStrip > span {
+    min-height: 27px;
+    padding-inline: 8px;
+    font-size: 8px;
+  }
+
+  .reconExtractionFeature,
+  .reconCapabilities,
+  .reconFaq {
+    padding: 22px 16px;
+    border-radius: 14px;
+  }
+
+  .reconDemoCard {
+    padding: 10px;
+  }
+
+  .demoTable {
+    overflow-x: auto;
+  }
+
+  .demoTableHeader,
+  .demoTableRow {
+    min-width: 470px;
+  }
+
+  .footerMain {
+    padding: 24px 18px;
+  }
+
+  .footerColumns {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .footerBottom {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+    padding: 13px 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .uploadSignalStrip {
+    justify-content: flex-start;
+  }
+
+  .uploadSignalStrip > span {
+    flex: 1 1 calc(50% - 4px);
+    justify-content: center;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .reconExtractionCopy h2,
+  .reconCapabilities h2,
+  .reconFaq h2 {
+    font-size: 23px;
+  }
+
+  .footerColumns {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uploadSignalStrip > span {
+    animation: none !important;
+  }
+
+  .reconDemoCard,
+  .capabilityCloud > span,
+  .faqItem summary svg {
+    transition: none !important;
   }
 }
 
 
 /* =========================================================
-   BALANCED LAPTOP HERO
-   Slightly larger than the compact version and vertically
-   balanced so the dashboard does not leave a large empty
-   area underneath.
+   Recon mobile / tablet sidebar drawer fix
    ========================================================= */
 
-@media (min-width: 901px) {
-  .dashboardPage {
-    min-height: 100%;
-    align-content: center;
-    gap: 11px;
-    padding-top: 18px;
-    padding-bottom: 18px;
+@media (max-width: 900px) {
+  .sidebar,
+  .sidebarCollapsed .sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: auto;
+    width: min(320px, 86vw) !important;
+    max-width: 320px;
+    z-index: 220;
+    overflow: hidden;
+    transform: translateX(-105%);
+    transition: transform 180ms ease;
+    box-shadow: 20px 0 50px rgba(10, 28, 23, 0.16);
   }
 
-  .dashboardUploadHeading {
-    gap: 4px;
+  .sidebarOpen {
+    transform: translateX(0) !important;
   }
 
-  .dashboardUploadHeading h1 {
-    font-size: clamp(30px, 2.8vw, 37px);
+  .mobileBackdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 210;
+    display: block;
+    border: 0;
+    background: rgba(10, 25, 21, 0.22);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .sidebar,
+  .sidebarCollapsed .sidebar {
+    width: min(300px, 88vw) !important;
+    max-width: 300px;
+  }
+}
+
+/* =========================================================
+   Recon orb with floating signal pills
+   ========================================================= */
+
+.intelligenceScene {
+  display: grid;
+  width: min(1120px, 100%);
+  min-height: 230px;
+  margin: 0 auto 6px;
+  place-items: center;
+  position: relative;
+  overflow: visible;
+}
+
+.sceneGlow {
+  position: absolute;
+  inset: auto;
+  width: 280px;
+  height: 160px;
+  border-radius: 999px;
+  background:
+    radial-gradient(
+      circle,
+      rgba(143, 185, 178, 0.18) 0%,
+      rgba(143, 185, 178, 0.08) 45%,
+      transparent 75%
+    );
+  filter: blur(10px);
+  pointer-events: none;
+}
+
+.orbStage {
+  position: relative;
+  display: grid;
+  width: 780px;
+  max-width: 100%;
+  height: 220px;
+  place-items: center;
+  overflow: visible;
+}
+
+.orbShadow {
+  position: absolute;
+  bottom: 36px;
+  width: 200px;
+  height: 34px;
+  border-radius: 999px;
+  background: rgba(8, 21, 18, 0.16);
+  filter: blur(16px);
+}
+
+.orbitRing {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(17, 32, 28, 0.14);
+}
+
+.orbitRing span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.orbitRingOuter {
+  width: 260px;
+  height: 108px;
+  opacity: 0.72;
+  animation: orbitFloat 7s ease-in-out infinite;
+}
+
+.orbCore {
+  position: relative;
+  display: grid;
+  width: 104px;
+  height: 104px;
+  place-items: center;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 30% 28%,
+      rgba(255, 255, 255, 0.92),
+      rgba(255, 255, 255, 0.22) 24%,
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 35% 30%,
+      #d4e5df 0%,
+      #8fb9b2 32%,
+      #375b53 76%,
+      #11201c 100%
+    );
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.5),
+    inset 0 -10px 20px rgba(0, 0, 0, 0.18),
+    0 18px 34px rgba(17, 32, 28, 0.18);
+  animation: orbBob 4.8s ease-in-out infinite;
+}
+
+.orbGlass {
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background:
+    linear-gradient(
+      155deg,
+      rgba(255, 255, 255, 0.5),
+      rgba(255, 255, 255, 0.06)
+    );
+  border: 1px solid rgba(255, 255, 255, 0.24);
+}
+
+.orbScan {
+  position: absolute;
+  inset: 19px 16px;
+  border-radius: 50%;
+  border: 1px solid rgba(215, 234, 229, 0.28);
+}
+
+.orbDocument {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+}
+
+/* Floating pills around the orb */
+
+.signalPill {
+  position: absolute;
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 15px;
+  border: 1px solid rgba(17, 32, 28, 0.12);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #45534d;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow:
+    0 12px 28px rgba(17, 32, 28, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.signalPill svg {
+  flex: 0 0 auto;
+  color: #11201c;
+}
+
+.signalPill1 {
+  top: 10px;
+  left: 18px;
+  animation: pillFloatA 5.6s ease-in-out infinite;
+}
+
+.signalPill2 {
+  top: 16px;
+  right: 10px;
+  animation: pillFloatB 5.9s ease-in-out infinite;
+}
+
+.signalPill3 {
+  top: 72px;
+  left: -12px;
+  animation: pillFloatC 6.2s ease-in-out infinite;
+}
+
+.signalPill4 {
+  top: 70px;
+  right: -4px;
+  animation: pillFloatA 6.1s ease-in-out infinite;
+}
+
+.signalPill5 {
+  bottom: 16px;
+  left: 68px;
+  animation: pillFloatB 6.4s ease-in-out infinite;
+}
+
+.signalPill6 {
+  bottom: 16px;
+  right: 74px;
+  animation: pillFloatC 6.0s ease-in-out infinite;
+}
+
+@keyframes orbBob {
+  0%,
+  100% {
+    transform: translateY(0px);
   }
 
-  .dashboardUploadHeading p {
-    max-width: 680px;
-    font-size: 11px;
-    line-height: 1.45;
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes orbitFloat {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+    opacity: 0.72;
   }
 
+  50% {
+    transform: translateY(-4px) scale(1.02);
+    opacity: 0.92;
+  }
+}
+
+@keyframes pillFloatA {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes pillFloatB {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+@keyframes pillFloatC {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
   .intelligenceScene {
-    min-height: 94px;
-    height: 94px;
-    grid-template-columns: minmax(0, 1fr) 180px minmax(0, 1fr);
-    margin: 0 auto;
-  }
-
-  .sceneGlow {
-    width: 280px;
-    height: 112px;
+    min-height: 250px;
   }
 
   .orbStage {
-    width: 180px;
+    width: 100%;
+    height: 240px;
+  }
+
+  .signalPill {
+    min-height: 34px;
+    padding: 0 12px;
+    font-size: 9px;
+  }
+
+  .signalPill1 {
+    top: 8px;
+    left: 8px;
+  }
+
+  .signalPill2 {
+    top: 12px;
+    right: 8px;
+  }
+
+  .signalPill3 {
+    top: 76px;
+    left: 0;
+  }
+
+  .signalPill4 {
+    top: 76px;
+    right: 0;
+  }
+
+  .signalPill5 {
+    bottom: 10px;
+    left: 38px;
+  }
+
+  .signalPill6 {
+    bottom: 10px;
+    right: 42px;
+  }
+}
+
+@media (max-width: 640px) {
+  .intelligenceScene {
+    min-height: 320px;
+  }
+
+  .orbStage {
+    height: 310px;
+  }
+
+  .orbCore {
+    width: 96px;
+    height: 96px;
+  }
+
+  .orbitRingOuter {
+    width: 220px;
     height: 94px;
-    transform: scale(0.84);
   }
 
-  .orbCaption {
-    bottom: -7px;
+  .signalPill {
+    font-size: 8px;
+    padding: 0 10px;
   }
 
-  .signalTrack span {
-    min-height: 26px;
-    padding: 0 9px;
+  .signalPill1 {
+    top: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .signalPill2 {
+    top: 48px;
+    right: 8px;
+  }
+
+  .signalPill3 {
+    top: 48px;
+    left: 8px;
+  }
+
+  .signalPill4 {
+    top: 100px;
+    right: 0;
+  }
+
+  .signalPill5 {
+    bottom: 42px;
+    left: 0;
+  }
+
+  .signalPill6 {
+    bottom: 42px;
+    right: 0;
+  }
+}
+
+/* =========================================================
+   RECON ORB — COMPACT FLOATING INTELLIGENCE CLUSTER
+   ========================================================= */
+
+.intelligenceScene {
+  position: relative !important;
+  display: grid !important;
+
+  width: min(720px, 100%) !important;
+  height: 150px !important;
+  min-height: 150px !important;
+
+  margin: 0 auto 2px !important;
+
+  place-items: center !important;
+  overflow: visible !important;
+}
+
+/* smaller glow */
+.sceneGlow {
+  width: 190px !important;
+  height: 100px !important;
+  opacity: 0.7;
+}
+
+/* compact stage */
+.orbStage {
+  position: relative !important;
+
+  width: 620px !important;
+  max-width: calc(100vw - 80px) !important;
+
+  height: 145px !important;
+
+  display: grid !important;
+  place-items: center !important;
+
+  overflow: visible !important;
+
+  transform: none !important;
+}
+
+/* smaller orb */
+.orbCore {
+  width: 78px !important;
+  height: 78px !important;
+
+  z-index: 5;
+
+  animation: orbBob 4.8s ease-in-out infinite !important;
+}
+
+/* slightly smaller document icon container */
+.orbDocument {
+  transform: scale(0.85);
+}
+
+/* subtle shadow only */
+.orbShadow {
+  bottom: 20px !important;
+
+  width: 105px !important;
+  height: 18px !important;
+
+  opacity: 0.7;
+}
+
+/* compact orbit */
+.orbitRingOuter {
+  display: block !important;
+
+  width: 125px !important;
+  height: 48px !important;
+
+  border: 1px solid rgba(17, 32, 28, 0.15) !important;
+
+  background: transparent !important;
+
+  animation: orbitFloat 7s ease-in-out infinite !important;
+}
+
+/*
+  IMPORTANT:
+  Prevent old Recon orb CSS from turning the orbit span
+  into the giant teal ellipse.
+*/
+.orbitRingOuter > span,
+.orbitRing > span {
+  display: none !important;
+  background: transparent !important;
+}
+
+/* ---------------------------------------------------------
+   Floating signal pills
+   --------------------------------------------------------- */
+
+.signalPill {
+  position: absolute !important;
+
+  display: inline-flex !important;
+  min-height: 30px !important;
+
+  align-items: center !important;
+  gap: 6px !important;
+
+  padding: 0 11px !important;
+
+  border: 1px solid rgba(17, 32, 28, 0.12) !important;
+  border-radius: 999px !important;
+
+  background: rgba(255, 255, 255, 0.96) !important;
+
+  color: #45534d !important;
+
+  font-size: 8px !important;
+  font-weight: 800 !important;
+
+  white-space: nowrap !important;
+
+  box-shadow:
+    0 7px 18px rgba(17, 32, 28, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+
+  z-index: 4;
+}
+
+.signalPill svg {
+  width: 12px;
+  height: 12px;
+
+  flex: 0 0 auto;
+
+  color: #11201c !important;
+}
+
+/* upper-left */
+.signalPill1 {
+  top: 5px !important;
+  left: 70px !important;
+
+  animation: pillFloatA 5.6s ease-in-out infinite !important;
+}
+
+/* upper-right */
+.signalPill2 {
+  top: 7px !important;
+  right: 45px !important;
+
+  animation: pillFloatB 6s ease-in-out infinite !important;
+}
+
+/* middle-left */
+.signalPill3 {
+  top: 57px !important;
+  left: 0 !important;
+
+  animation: pillFloatC 6.2s ease-in-out infinite !important;
+}
+
+/* middle-right */
+.signalPill4 {
+  top: 56px !important;
+  right: 0 !important;
+
+  animation: pillFloatA 6.1s ease-in-out infinite !important;
+}
+
+/* lower-left */
+.signalPill5 {
+  bottom: 2px !important;
+  left: 93px !important;
+
+  animation: pillFloatB 6.4s ease-in-out infinite !important;
+}
+
+/* lower-right */
+.signalPill6 {
+  right: 87px !important;
+  bottom: 2px !important;
+
+  animation: pillFloatC 6s ease-in-out infinite !important;
+}
+
+/* ---------------------------------------------------------
+   Tablet
+   --------------------------------------------------------- */
+
+@media (max-width: 760px) {
+  .intelligenceScene {
+    width: min(590px, 100%) !important;
+    height: 145px !important;
+    min-height: 145px !important;
+  }
+
+  .orbStage {
+    width: min(540px, calc(100vw - 40px)) !important;
+    height: 140px !important;
+  }
+
+  .orbCore {
+    width: 72px !important;
+    height: 72px !important;
+  }
+
+  .signalPill {
+    min-height: 28px !important;
+    padding: 0 9px !important;
+
+    font-size: 7px !important;
+  }
+
+  .signalPill1 {
+    left: 35px !important;
+  }
+
+  .signalPill2 {
+    right: 20px !important;
+  }
+
+  .signalPill3 {
+    left: 0 !important;
+  }
+
+  .signalPill4 {
+    right: 0 !important;
+  }
+
+  .signalPill5 {
+    left: 55px !important;
+  }
+
+  .signalPill6 {
+    right: 48px !important;
+  }
+}
+
+/* ---------------------------------------------------------
+   Phone
+   --------------------------------------------------------- */
+
+@media (max-width: 520px) {
+  .intelligenceScene {
+    height: 165px !important;
+    min-height: 165px !important;
+
+    margin-top: -2px !important;
+  }
+
+  .orbStage {
+    width: calc(100vw - 28px) !important;
+    height: 160px !important;
+  }
+
+  .orbCore {
+    width: 66px !important;
+    height: 66px !important;
+  }
+
+  .orbitRingOuter {
+    width: 98px !important;
+    height: 38px !important;
+  }
+
+  .signalPill {
+    max-width: 150px;
+
+    min-height: 26px !important;
+
+    padding: 0 8px !important;
+
+    font-size: 6.5px !important;
+  }
+
+  .signalPill1 {
+    top: 3px !important;
+    left: 5px !important;
+  }
+
+  .signalPill2 {
+    top: 3px !important;
+    right: 5px !important;
+  }
+
+  .signalPill3 {
+    top: 58px !important;
+    left: 0 !important;
+  }
+
+  .signalPill4 {
+    top: 58px !important;
+    right: 0 !important;
+  }
+
+  .signalPill5 {
+    bottom: 3px !important;
+    left: 5px !important;
+  }
+
+  .signalPill6 {
+    right: 5px !important;
+    bottom: 3px !important;
+  }
+}
+
+/* =========================================================
+   RECON ORB — DARK BRAND COLOR
+   Matches header + footer
+   ========================================================= */
+
+.orbCore {
+  background:
+    radial-gradient(
+      circle at 30% 28%,
+      rgba(255, 255, 255, 0.92),
+      rgba(255, 255, 255, 0.18) 24%,
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 38% 32%,
+      #d7e1dc 0%,
+      #8fa39a 30%,
+      #40574f 58%,
+      #1b302a 78%,
+      #11201c 100%
+    ) !important;
+
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.42),
+    inset 0 -12px 22px rgba(0, 0, 0, 0.22),
+    0 16px 32px rgba(17, 32, 28, 0.22) !important;
+}
+
+.orbGlass {
+  background:
+    linear-gradient(
+      150deg,
+      rgba(255, 255, 255, 0.48),
+      rgba(255, 255, 255, 0.05)
+    ) !important;
+
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+.orbScan {
+  border-color: rgba(215, 225, 220, 0.24) !important;
+}
+
+.orbDocument {
+  color: #ffffff !important;
+}
+
+.sceneGlow {
+  background:
+    radial-gradient(
+      circle,
+      rgba(65, 92, 82, 0.18) 0%,
+      rgba(17, 32, 28, 0.08) 48%,
+      transparent 75%
+    ) !important;
+}
+
+.orbitRingOuter {
+  border-color: rgba(17, 32, 28, 0.14) !important;
+}
+
+.signalPill svg {
+  color: #11201c !important;
+}
+
+
+/* =========================================================
+   RECON DOCUMENT INTELLIGENCE
+   Compact centered orb + floating capability chips
+   ========================================================= */
+
+.intelligenceScene {
+  position: relative;
+  display: grid;
+  width: min(720px, 100%);
+  height: 170px;
+  min-height: 170px;
+  margin: 0 auto 4px;
+  place-items: center;
+  overflow: visible;
+}
+
+.intelligenceGlow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 260px;
+  height: 125px;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle,
+      rgba(75, 101, 91, 0.16) 0%,
+      rgba(17, 32, 28, 0.06) 48%,
+      transparent 75%
+    );
+  filter: blur(16px);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.intelligenceCluster {
+  position: relative;
+  width: min(620px, 100%);
+  height: 160px;
+}
+
+/* =========================================================
+   ORB
+   ========================================================= */
+
+.reconOrb {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 5;
+
+  display: grid;
+  width: 88px;
+  height: 88px;
+  place-items: center;
+
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+
+  background:
+    radial-gradient(
+      circle at 28% 23%,
+      rgba(255, 255, 255, 0.9),
+      rgba(255, 255, 255, 0.18) 24%,
+      transparent 43%
+    ),
+    radial-gradient(
+      circle at 40% 34%,
+      #d9e1dd 0%,
+      #9baea6 27%,
+      #50675e 52%,
+      #263d35 73%,
+      #11201c 100%
+    );
+
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.52),
+    inset 0 -13px 22px rgba(0, 0, 0, 0.22),
+    0 18px 30px rgba(17, 32, 28, 0.2);
+
+  transform: translate(-50%, -50%);
+
+  animation: reconOrbFloat 5s ease-in-out infinite;
+}
+
+.reconOrbGlass {
+  position: absolute;
+  inset: 6px;
+
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 50%;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.42),
+      rgba(255, 255, 255, 0.04) 52%,
+      rgba(255, 255, 255, 0.02)
+    );
+}
+
+.reconOrbInnerRing {
+  position: absolute;
+  inset: 14px;
+
+  border: 1px solid rgba(220, 231, 226, 0.23);
+  border-radius: 50%;
+}
+
+.reconOrbScan {
+  position: absolute;
+  top: 50%;
+  left: 13px;
+  right: 13px;
+
+  height: 1px;
+
+  background:
+    linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.8),
+      transparent
+    );
+
+  box-shadow:
+    0 0 8px rgba(255, 255, 255, 0.32);
+
+  animation: reconScanPulse 3.6s ease-in-out infinite;
+}
+
+.reconOrbDocument {
+  position: relative;
+  z-index: 3;
+
+  display: grid;
+  place-items: center;
+
+  color: #ffffff;
+
+  filter:
+    drop-shadow(0 1px 2px rgba(0, 0, 0, 0.24));
+}
+
+.reconOrbShadow {
+  position: absolute;
+  top: calc(50% + 45px);
+  left: 50%;
+
+  width: 84px;
+  height: 14px;
+
+  border-radius: 50%;
+
+  background: rgba(17, 32, 28, 0.13);
+
+  filter: blur(10px);
+
+  transform: translateX(-50%);
+}
+
+/* =========================================================
+   FLOATING LABELS
+   ========================================================= */
+
+.orbSignal {
+  position: absolute;
+  z-index: 4;
+
+  display: inline-flex;
+  min-height: 31px;
+
+  align-items: center;
+  gap: 6px;
+
+  padding: 0 12px;
+
+  border: 1px solid rgba(17, 32, 28, 0.1);
+  border-radius: 999px;
+
+  background: rgba(255, 255, 255, 0.94);
+
+  color: #4c5a54;
+
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+
+  white-space: nowrap;
+
+  box-shadow:
+    0 8px 22px rgba(17, 32, 28, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88);
+
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.orbSignal svg {
+  flex: 0 0 auto;
+  color: #11201c;
+}
+
+/* top */
+
+.orbSignalTopLeft {
+  top: 9px;
+  left: 84px;
+
+  animation: reconSignalFloatA 6s ease-in-out infinite;
+}
+
+.orbSignalTopRight {
+  top: 9px;
+  right: 84px;
+
+  animation: reconSignalFloatB 6.4s ease-in-out infinite;
+}
+
+/* middle */
+
+.orbSignalMiddleLeft {
+  top: 64px;
+  left: 0;
+
+  animation: reconSignalFloatB 6.1s ease-in-out infinite;
+}
+
+.orbSignalMiddleRight {
+  top: 64px;
+  right: 0;
+
+  animation: reconSignalFloatA 6.3s ease-in-out infinite;
+}
+
+/* bottom */
+
+.orbSignalBottomLeft {
+  bottom: 5px;
+  left: 77px;
+
+  animation: reconSignalFloatA 6.6s ease-in-out infinite;
+}
+
+.orbSignalBottomRight {
+  right: 77px;
+  bottom: 5px;
+
+  animation: reconSignalFloatB 6.2s ease-in-out infinite;
+}
+
+/* =========================================================
+   ANIMATION
+   ========================================================= */
+
+@keyframes reconOrbFloat {
+  0%,
+  100% {
+    transform:
+      translate(-50%, -50%)
+      translateY(0);
+  }
+
+  50% {
+    transform:
+      translate(-50%, -50%)
+      translateY(-4px);
+  }
+}
+
+@keyframes reconScanPulse {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: translateY(-11px);
+  }
+
+  50% {
+    opacity: 0.85;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes reconSignalFloatA {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes reconSignalFloatB {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+/* =========================================================
+   TABLET
+   ========================================================= */
+
+@media (max-width: 760px) {
+  .intelligenceScene {
+    width: 100%;
+    height: 165px;
+    min-height: 165px;
+  }
+
+  .intelligenceCluster {
+    width: min(540px, calc(100vw - 48px));
+    height: 155px;
+  }
+
+  .reconOrb {
+    width: 80px;
+    height: 80px;
+  }
+
+  .orbSignal {
+    min-height: 29px;
+    padding: 0 10px;
+
     font-size: 8px;
   }
 
-  .dashboardUploadPanel {
-    width: min(930px, 100%);
-    padding: 12px;
+  .orbSignalTopLeft {
+    left: 40px;
   }
 
-  .dashboardUploadPanel :global(.drop-zone) {
-    min-height: 205px !important;
-    padding: 20px !important;
+  .orbSignalTopRight {
+    right: 40px;
   }
 
-  .dashboardUploadPanel :global(.upload-icon) {
-    width: 46px !important;
-    height: 46px !important;
+  .orbSignalBottomLeft {
+    left: 40px;
   }
 
-  .dashboardUploadPanel :global(.drop-zone strong) {
-    margin-top: 8px !important;
-    font-size: 15px !important;
+  .orbSignalBottomRight {
+    right: 40px;
+  }
+}
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 520px) {
+  .intelligenceScene {
+    height: 185px;
+    min-height: 185px;
+    margin-bottom: 0;
   }
 
-  .dashboardUploadPanel :global(.drop-zone span) {
-    font-size: 11px !important;
+  .intelligenceCluster {
+    width: calc(100vw - 34px);
+    height: 175px;
   }
 
-  .dashboardUploadPanel :global(.drop-zone small) {
-    margin-top: 8px !important;
-    font-size: 7.5px !important;
+  .reconOrb {
+    width: 72px;
+    height: 72px;
   }
 
-  .dashboardTrustStrip {
-    width: min(930px, 100%);
+  .reconOrbDocument {
+    transform: scale(0.85);
   }
 
-  .dashboardTrustStrip article {
-    padding: 10px 12px;
+  .orbSignal {
+    min-height: 27px;
+    padding: 0 8px;
+
+    font-size: 7px;
   }
 
-  .dashboardTrustStrip strong {
-    font-size: 9.5px;
+  .orbSignal svg {
+    width: 11px;
+    height: 11px;
   }
 
-  .dashboardTrustStrip span {
-    font-size: 7.5px;
+  .orbSignalTopLeft {
+    top: 7px;
+    left: 7px;
   }
+
+  .orbSignalTopRight {
+    top: 7px;
+    right: 7px;
+  }
+
+  .orbSignalMiddleLeft {
+    top: 70px;
+    left: 0;
+  }
+
+  .orbSignalMiddleRight {
+    top: 70px;
+    right: 0;
+  }
+
+  .orbSignalBottomLeft {
+    bottom: 5px;
+    left: 7px;
+  }
+
+  .orbSignalBottomRight {
+    right: 7px;
+    bottom: 5px;
+  }
+}
+
+/* Respect reduced-motion preferences */
+
+@media (prefers-reduced-motion: reduce) {
+  .reconOrb,
+  .reconOrbScan,
+  .orbSignal {
+    animation: none;
+  }
+}
+
+/* =========================================================
+   RECON HEADER — COMPACT PROFESSIONAL
+   ========================================================= */
+
+.topHeader {
+  height: 48px;
+  padding: 0 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background:
+    radial-gradient(
+      circle at 82% -120%,
+      rgba(174, 205, 192, 0.12),
+      transparent 34%
+    ),
+    #11201c;
+  box-shadow: 0 3px 12px rgba(5, 16, 12, 0.12);
+}
+
+.headerBrand {
+  gap: 7px;
+}
+
+/* ---------------------------------------------------------
+   Compact header controls
+   --------------------------------------------------------- */
+
+.menuButton,
+.notificationButton {
+  width: 31px;
+  height: 31px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.045);
+  color: rgba(255, 255, 255, 0.9);
+  box-shadow: none;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease;
+}
+
+.menuButton svg,
+.notificationButton svg {
+  width: 17px;
+  height: 17px;
+}
+
+.menuButton:hover,
+.notificationButton:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.09);
+  transform: none;
+}
+
+/* ---------------------------------------------------------
+   Recon mark
+   Turns the old radial/sun mark into a small document scanner.
+   No JSX change required.
+   --------------------------------------------------------- */
+
+.logoMark {
+  position: relative;
+  width: 31px;
+  height: 31px;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border: 1px solid rgba(219, 235, 227, 0.16);
+  border-radius: 9px;
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.08),
+      rgba(255, 255, 255, 0.025)
+    );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* hide the old six-ray icon */
+.logoMark span {
+  display: none;
+}
+
+/* document outline */
+.logoMark::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 8px;
+  width: 13px;
+  height: 16px;
+  border: 1.5px solid rgba(235, 247, 241, 0.9);
+  border-radius: 3px;
+  background:
+    linear-gradient(
+      to bottom,
+      transparent 0 5px,
+      rgba(235, 247, 241, 0.62) 5px 6px,
+      transparent 6px 9px,
+      rgba(235, 247, 241, 0.4) 9px 10px,
+      transparent 10px
+    );
+}
+
+/* OCR scan / verification dot */
+.logoMark::after {
+  content: "";
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 6px;
+  height: 6px;
+  border: 2px solid #dcece5;
+  border-radius: 50%;
+  background: #11201c;
+  box-shadow:
+    3px 3px 0 -1px #dcece5;
+}
+
+/* ---------------------------------------------------------
+   Brand typography
+   --------------------------------------------------------- */
+
+.brandText {
+  gap: 1px;
+}
+
+.brandText strong {
+  color: #ffffff;
+  font-family:
+    ui-rounded,
+    "Arial Rounded MT Bold",
+    "Trebuchet MS",
+    "Segoe UI",
+    sans-serif;
+  font-size: 18px;
+  font-weight: 850;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-shadow: none;
+}
+
+.brandText small {
+  margin-top: 1px;
+  color: rgba(218, 230, 224, 0.58);
+  font-size: 8px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+
+/* ---------------------------------------------------------
+   Center page title
+   --------------------------------------------------------- */
+
+.headerPageTitle {
+  color: rgba(223, 234, 229, 0.63);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+}
+
+/* ---------------------------------------------------------
+   Profile
+   --------------------------------------------------------- */
+
+.headerActions {
+  gap: 6px;
+}
+
+.profileButton {
+  min-height: 31px;
+  gap: 6px;
+  padding: 0 8px 0 3px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.045);
+  box-shadow: none;
+  font-size: 10px;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease;
+}
+
+.profileButton:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.09);
+  transform: none;
+}
+
+.avatar {
+  width: 25px;
+  height: 25px;
+  border: 0;
+  background: #dce8e2;
+  color: #11201c;
+  font-size: 9px;
+  font-weight: 850;
+  box-shadow: none;
+}
+
+.profileName {
+  max-width: 90px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 10px;
+  font-weight: 750;
+}
+
+/* ---------------------------------------------------------
+   Tablet
+   --------------------------------------------------------- */
+
+@media (max-width: 900px) {
+  .topHeader {
+    height: 46px;
+    padding: 0 9px;
+  }
+
+  .menuButton,
+  .notificationButton {
+    width: 30px;
+    height: 30px;
+  }
+
+  .logoMark {
+    width: 30px;
+    height: 30px;
+  }
+
+  .brandText strong {
+    font-size: 17px;
+  }
+
+  .profileButton {
+    min-height: 30px;
+  }
+
+  .avatar {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* ---------------------------------------------------------
+   Mobile
+   --------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  .headerBrand {
+    gap: 5px;
+  }
+
+  .brandText strong {
+    font-size: 16px;
+  }
+
+  .brandText small {
+    display: none;
+  }
+
+  .profileName {
+    display: none;
+  }
+
+  .profileButton {
+    padding-right: 4px;
+  }
+}
+
+@media (max-width: 420px) {
+  .notificationButton {
+    display: none;
+  }
+}
+
+/* =========================================================
+   MENU + NOTIFICATION BUTTONS
+   ========================================================= */
+
+.menuButton,
+.notificationButton {
+  width: 38px !important;
+  height: 38px !important;
+
+  border:
+    1px solid rgba(255, 255, 255, 0.17) !important;
+
+  border-radius: 12px !important;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.09),
+      rgba(255, 255, 255, 0.035)
+    ) !important;
+
+  color: rgba(255, 255, 255, 0.92) !important;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+
+  transition:
+    transform 160ms ease,
+    background 160ms ease,
+    border-color 160ms ease;
+}
+
+.menuButton:hover,
+.notificationButton:hover {
+  border-color:
+    rgba(255, 255, 255, 0.27) !important;
+
+  background:
+    rgba(255, 255, 255, 0.12) !important;
+
+  transform: translateY(-1px);
+}
+
+/* =========================================================
+   RECON LOGO
+   ========================================================= */
+
+.logoMark {
+  width: 38px !important;
+  height: 38px !important;
+
+  border:
+    1px solid rgba(220, 235, 228, 0.24) !important;
+
+  border-radius: 13px !important;
+
+  background:
+    radial-gradient(
+      circle at 35% 25%,
+      rgba(255, 255, 255, 0.18),
+      transparent 42%
+    ),
+    rgba(255, 255, 255, 0.07) !important;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    0 5px 16px rgba(0, 0, 0, 0.12);
+}
+
+/*
+  Existing logo lines were positioned for the old 29px logo.
+  Re-center them for the new 38px box.
+*/
+
+.logoMark::after {
+  inset: 15px !important;
+
+  background: #f3faf6 !important;
+
+  box-shadow:
+    0 0 8px rgba(218, 239, 230, 0.34);
+}
+
+.logoMark span {
+  top: 18px !important;
+  left: 17px !important;
+
+  width: 9px !important;
+  height: 2px !important;
+
+  background: #d9e7e0 !important;
+
+  transform-origin: 2px 1px !important;
+}
+
+.logoMark span:nth-child(1) {
+  transform: rotate(0deg) translateX(7px) !important;
+}
+
+.logoMark span:nth-child(2) {
+  transform: rotate(60deg) translateX(7px) !important;
+}
+
+.logoMark span:nth-child(3) {
+  transform: rotate(120deg) translateX(7px) !important;
+}
+
+.logoMark span:nth-child(4) {
+  transform: rotate(180deg) translateX(7px) !important;
+}
+
+.logoMark span:nth-child(5) {
+  transform: rotate(240deg) translateX(7px) !important;
+}
+
+.logoMark span:nth-child(6) {
+  transform: rotate(300deg) translateX(7px) !important;
+}
+
+/* =========================================================
+   RECON BRAND NAME
+   Friendly rounded font — no extra package required
+   ========================================================= */
+
+.brandText {
+  gap: 2px !important;
+}
+
+.brandText strong {
+  color: #ffffff !important;
+
+  font-family:
+    ui-rounded,
+    "Arial Rounded MT Bold",
+    "Trebuchet MS",
+    "Segoe UI",
+    sans-serif !important;
+
+  font-size: 21px !important;
+  font-weight: 900 !important;
+
+  line-height: 0.95 !important;
+
+  letter-spacing: -0.055em !important;
+
+  text-shadow:
+    0 1px 10px rgba(0, 0, 0, 0.1);
+}
+
+.brandText small {
+  margin-top: 2px !important;
+
+  color:
+    rgba(220, 231, 226, 0.66) !important;
+
+  font-size: 8px !important;
+  font-weight: 650 !important;
+
+  line-height: 1 !important;
+
+  letter-spacing: 0.015em !important;
+}
+
+/* =========================================================
+   RIGHT-SIDE PROFILE
+   ========================================================= */
+
+.profileButton {
+  min-height: 38px !important;
+
+  gap: 7px !important;
+
+  padding:
+    0 11px 0 4px !important;
+
+  border:
+    1px solid rgba(255, 255, 255, 0.16) !important;
+
+  border-radius: 999px !important;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.09),
+      rgba(255, 255, 255, 0.035)
+    ) !important;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+
+.profileButton:hover {
+  border-color:
+    rgba(255, 255, 255, 0.26) !important;
+
+  background:
+    rgba(255, 255, 255, 0.12) !important;
+
+  transform: translateY(-1px);
+}
+
+.avatar {
+  width: 30px !important;
+  height: 30px !important;
+
+  border:
+    1px solid rgba(255, 255, 255, 0.18);
+
+  background:
+    linear-gradient(
+      145deg,
+      #edf4f0,
+      #cfddd6
+    ) !important;
+
+  color: #11201c !important;
+
+  font-size: 11px !important;
+  font-weight: 900 !important;
+
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.profileName {
+  color: rgba(255, 255, 255, 0.94);
+
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* =========================================================
+   CENTER PAGE TITLE
+   ========================================================= */
+
+.headerPageTitle {
+  color:
+    rgba(222, 233, 228, 0.72) !important;
+
+  font-size: 10px !important;
+  font-weight: 750 !important;
+
+  letter-spacing: 0.025em !important;
+}
+
+/* =========================================================
+   TABLET
+   ========================================================= */
+
+@media (max-width: 900px) {
+  .topHeader {
+    height: 56px !important;
+    padding: 0 12px !important;
+  }
+
+  .menuButton,
+  .notificationButton {
+    width: 36px !important;
+    height: 36px !important;
+  }
+
+  .logoMark {
+    width: 36px !important;
+    height: 36px !important;
+  }
+
+  .logoMark::after {
+    inset: 14px !important;
+  }
+
+  .logoMark span {
+    top: 17px !important;
+    left: 16px !important;
+  }
+
+  .brandText strong {
+    font-size: 20px !important;
+  }
+
+  .profileButton {
+    min-height: 36px !important;
+  }
+
+  .avatar {
+    width: 28px !important;
+    height: 28px !important;
+  }
+}
+
+/* =========================================================
+   PHONE
+   ========================================================= */
+
+@media (max-width: 640px) {
+  .topHeader {
+    height: 54px !important;
+    padding: 0 9px !important;
+  }
+
+  .headerBrand {
+    gap: 6px !important;
+  }
+
+  .menuButton,
+  .notificationButton {
+    width: 34px !important;
+    height: 34px !important;
+
+    border-radius: 10px !important;
+  }
+
+  .logoMark {
+    width: 34px !important;
+    height: 34px !important;
+
+    border-radius: 11px !important;
+  }
+
+  .logoMark::after {
+    inset: 13px !important;
+  }
+
+  .logoMark span {
+    top: 16px !important;
+    left: 15px !important;
+  }
+
+  .brandText strong {
+    font-size: 18px !important;
+  }
+
+  .brandText small {
+    display: none !important;
+  }
+
+  .profileButton {
+    min-height: 34px !important;
+    padding-right: 7px !important;
+  }
+
+  .avatar {
+    width: 27px !important;
+    height: 27px !important;
+  }
+}
+
+/* =========================================================
+   RECON LOGO — FINAL CENTERED CANONICAL MARK
+   ========================================================= */
+
+.logoMark {
+  position: relative !important;
+  overflow: hidden !important;
+}
+
+.logoMark::before {
+  content: none !important;
+  display: none !important;
+}
+
+.logoMark::after {
+  content: "" !important;
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: 5px !important;
+  height: 5px !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: #f3faf6 !important;
+  box-shadow: 0 0 5px rgba(218, 239, 230, 0.26) !important;
+  transform: translate(-50%, -50%) !important;
+}
+
+.logoMark span {
+  display: block !important;
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  width: 18px !important;
+  height: 2px !important;
+  margin: 0 !important;
+  border-radius: 999px !important;
+  background: #d9e7e0 !important;
+  transform-origin: 50% 50% !important;
+}
+
+.logoMark span:nth-child(1) {
+  transform: translate(-50%, -50%) rotate(0deg) !important;
+}
+
+.logoMark span:nth-child(2) {
+  transform: translate(-50%, -50%) rotate(60deg) !important;
+}
+
+.logoMark span:nth-child(3) {
+  transform: translate(-50%, -50%) rotate(120deg) !important;
+}
+
+.logoMark span:nth-child(4),
+.logoMark span:nth-child(5),
+.logoMark span:nth-child(6) {
+  display: none !important;
 }

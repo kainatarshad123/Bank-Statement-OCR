@@ -27,6 +27,7 @@ import type {
   StatementProcessingResponse,
   StatementTransaction,
   TransactionAdditionRequest,
+  TransactionCorrectionHistoryEntry,
   TransactionCorrectionRequest,
 } from "@/lib/api";
 
@@ -55,6 +56,9 @@ interface TransactionSource {
     x1: number;
     y1: number;
   } | null;
+  page_width: number | null;
+  page_height: number | null;
+  coordinate_origin: string | null;
 }
 
 interface EditableTransaction {
@@ -67,6 +71,7 @@ interface EditableTransaction {
   balance: string;
   type: "debit" | "credit";
   confidence: number | null;
+  reviewStatus: string | null;
   source: TransactionSource;
 }
 
@@ -241,13 +246,19 @@ function formatMoney(
 function normalizeSource(
   value: unknown,
 ): TransactionSource {
-  const source =
-    asRecord(value) ?? {};
+  const source = asRecord(value) ?? {};
 
-  const boundingBox =
-    asRecord(
-      source.bounding_box,
-    );
+  const rawBoundingBox = source.bounding_box;
+
+  const boundingBoxRecord = asRecord(
+    rawBoundingBox,
+  );
+
+  const boundingBoxArray = Array.isArray(
+    rawBoundingBox,
+  )
+    ? rawBoundingBox
+    : null;
 
   const pageNumber =
     typeof source.page_number === "number"
@@ -266,25 +277,74 @@ function normalizeSource(
         ? source.source_text
         : null;
 
-  const normalizedBoundingBox =
-    boundingBox &&
-    typeof boundingBox.x0 === "number" &&
-    typeof boundingBox.y0 === "number" &&
-    typeof boundingBox.x1 === "number" &&
-    typeof boundingBox.y1 === "number"
-      ? {
-          x0: boundingBox.x0,
-          y0: boundingBox.y0,
-          x1: boundingBox.x1,
-          y1: boundingBox.y1,
-        }
-      : null;
+  const normalizedBoundingBox = (() => {
+    if (
+      boundingBoxRecord &&
+      typeof boundingBoxRecord.x0 === "number" &&
+      typeof boundingBoxRecord.y0 === "number" &&
+      typeof boundingBoxRecord.x1 === "number" &&
+      typeof boundingBoxRecord.y1 === "number"
+    ) {
+      return {
+        x0: boundingBoxRecord.x0,
+        y0: boundingBoxRecord.y0,
+        x1: boundingBoxRecord.x1,
+        y1: boundingBoxRecord.y1,
+      };
+    }
+
+    if (
+      boundingBoxArray &&
+      boundingBoxArray.length >= 4 &&
+      boundingBoxArray.slice(0, 4).every(
+        (coordinate) =>
+          typeof coordinate === "number",
+      )
+    ) {
+      return {
+        x0: boundingBoxArray[0] as number,
+        y0: boundingBoxArray[1] as number,
+        x1: boundingBoxArray[2] as number,
+        y1: boundingBoxArray[3] as number,
+      };
+    }
+
+    return null;
+  })();
+
+  const pageWidth =
+    typeof source.page_width === "number"
+      ? source.page_width
+      : typeof source.pdf_width === "number"
+        ? source.pdf_width
+        : typeof source.logical_width === "number"
+          ? source.logical_width
+          : null;
+
+  const pageHeight =
+    typeof source.page_height === "number"
+      ? source.page_height
+      : typeof source.pdf_height === "number"
+        ? source.pdf_height
+        : typeof source.logical_height === "number"
+          ? source.logical_height
+          : null;
+
+  const coordinateOrigin =
+    typeof source.coordinate_origin === "string"
+      ? source.coordinate_origin
+      : typeof source.bbox_origin === "string"
+        ? source.bbox_origin
+        : null;
 
   return {
     page_number: pageNumber,
     extraction_method: extractionMethod,
     raw_text: rawText,
     bounding_box: normalizedBoundingBox,
+    page_width: pageWidth,
+    page_height: pageHeight,
+    coordinate_origin: coordinateOrigin,
   };
 }
 
@@ -407,6 +467,21 @@ function normalizeTransactions(
             ? confidenceValue
             : null,
 
+        reviewStatus: (() => {
+          const value = findFirstValue(
+            record,
+            [
+              "review_status",
+              "reviewStatus",
+            ],
+          );
+
+          return typeof value === "string" &&
+            value.trim()
+            ? value.trim()
+            : null;
+        })(),
+
         source: normalizeSource(
           record.source,
         ),
@@ -443,11 +518,217 @@ function toPreviewTransaction(
       transaction.type,
     confidence:
       transaction.confidence,
+    review_status:
+      transaction.reviewStatus,
     source:
       transaction.source,
   };
 
   return previewPayload as unknown as StatementTransaction;
+}
+
+function normalizeReviewStatus(
+  value: string | null,
+): string {
+  return (value ?? "")
+    .trim()
+    .toLowerCase()
+    .replaceAll(" ", "_")
+    .replaceAll("-", "_");
+}
+
+function transactionNeedsReview(
+  transaction: EditableTransaction,
+): boolean {
+  const status =
+    normalizeReviewStatus(
+      transaction.reviewStatus,
+    );
+
+  return (
+    status === "review_required" ||
+    status === "needs_review" ||
+    status === "pending_review" ||
+    status === "pending"
+  );
+}
+
+function formatReviewStatus(
+  value: string | null,
+): string {
+  const normalized =
+    normalizeReviewStatus(value);
+
+  if (!normalized) {
+    return "Not flagged";
+  }
+
+  if (
+    normalized === "review_required" ||
+    normalized === "needs_review" ||
+    normalized === "pending_review" ||
+    normalized === "pending"
+  ) {
+    return "Needs review";
+  }
+
+  return normalized
+    .replaceAll("_", " ")
+    .replace(/\b\w/g, (character) =>
+      character.toUpperCase(),
+    );
+}
+
+function confidencePercentage(
+  value: number | null,
+): number | null {
+  if (
+    value === null ||
+    !Number.isFinite(value)
+  ) {
+    return null;
+  }
+
+  const percentage =
+    value >= 0 && value <= 1
+      ? value * 100
+      : value;
+
+  return Math.max(
+    0,
+    Math.min(
+      100,
+      Math.round(percentage),
+    ),
+  );
+}
+
+function confidenceClassName(
+  value: number | null,
+): string {
+  const percentage =
+    confidencePercentage(value);
+
+  if (percentage === null) {
+    return "";
+  }
+
+  if (percentage >= 90) {
+    return styles.confidenceHigh;
+  }
+
+  if (percentage >= 75) {
+    return styles.confidenceMedium;
+  }
+
+  return styles.confidenceLow;
+}
+
+function humanizeCorrectionField(
+  fieldName: string,
+): string {
+  const labels: Record<string, string> = {
+    transaction_date: "Date",
+    description: "Description",
+    debit: "Debit",
+    credit: "Credit",
+    balance: "Balance",
+  };
+
+  return (
+    labels[fieldName] ??
+    fieldName
+      .replaceAll("_", " ")
+      .replace(/\b\w/g, (character) =>
+        character.toUpperCase(),
+      )
+  );
+}
+
+function formatCorrectionValue(
+  fieldName: string,
+  value: unknown,
+  currency: string,
+): string {
+  if (
+    value === null ||
+    value === undefined ||
+    value === ""
+  ) {
+    return "—";
+  }
+
+  if (
+    fieldName === "debit" ||
+    fieldName === "credit" ||
+    fieldName === "balance"
+  ) {
+    const normalized =
+      normalizeMoney(value);
+
+    return normalized
+      ? formatMoney(
+          normalized,
+          currency,
+        )
+      : "—";
+  }
+
+  if (
+    typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "boolean"
+  ) {
+    return String(value);
+  }
+
+  try {
+    return JSON.stringify(value);
+  } catch {
+    return "—";
+  }
+}
+
+function formatCorrectionTimestamp(
+  value: string | null,
+): string {
+  if (!value) {
+    return "—";
+  }
+
+  const parsed = new Date(value);
+
+  if (
+    Number.isNaN(
+      parsed.getTime(),
+    )
+  ) {
+    return value;
+  }
+
+  return new Intl.DateTimeFormat(
+    undefined,
+    {
+      dateStyle: "medium",
+      timeStyle: "short",
+    },
+  ).format(parsed);
+}
+
+function getHistoryTransactionLabel(
+  entry: TransactionCorrectionHistoryEntry,
+): string {
+  const transactionIndex =
+    entry.operation === "delete" ||
+    entry.transaction_deleted
+      ? entry.deleted_transaction_index
+      : entry.transaction_index;
+
+  if (transactionIndex === null) {
+    return "Detached record";
+  }
+
+  return `Transaction #${transactionIndex}`;
 }
 
 function escapeCsv(
@@ -530,6 +811,11 @@ export function StatementWorkspace({
     searchValue,
     setSearchValue,
   ] = useState("");
+
+  const [
+    reviewFilter,
+    setReviewFilter,
+  ] = useState<"all" | "review">("all");
 
   const [
     selectedTransaction,
@@ -725,31 +1011,59 @@ export function StatementWorkspace({
             : [];
         })();
 
+  const correctionHistory =
+    currentResponse.result?.correction_history ??
+    [];
+
+  const displayedCorrectionHistory =
+    [...correctionHistory].reverse();
+
+  const reviewRequiredCount =
+    useMemo(
+      () =>
+        transactions.filter(
+          transactionNeedsReview,
+        ).length,
+      [transactions],
+    );
+
   const filteredTransactions =
     useMemo(() => {
       const query = searchValue
         .trim()
         .toLowerCase();
 
-      if (!query) {
-        return transactions;
-      }
-
       return transactions.filter(
-        (transaction) =>
-          [
+        (transaction) => {
+          if (
+            reviewFilter === "review" &&
+            !transactionNeedsReview(
+              transaction,
+            )
+          ) {
+            return false;
+          }
+
+          if (!query) {
+            return true;
+          }
+
+          return [
             transaction.date,
             transaction.description,
             transaction.debit,
             transaction.credit,
             transaction.balance,
             transaction.type,
+            transaction.reviewStatus ?? "",
           ]
             .join(" ")
             .toLowerCase()
-            .includes(query),
+            .includes(query);
+        },
       );
     }, [
+      reviewFilter,
       searchValue,
       transactions,
     ]);
@@ -904,12 +1218,16 @@ export function StatementWorkspace({
       balance: "",
       type: "debit",
       confidence: null,
+      reviewStatus: null,
       source: {
         page_number: null,
         extraction_method:
           "manual",
         raw_text: null,
         bounding_box: null,
+        page_width: null,
+        page_height: null,
+        coordinate_origin: null,
       },
     });
   }
@@ -1349,6 +1667,68 @@ export function StatementWorkspace({
           />
         </label>
 
+        <div className={styles.reviewToolbar}>
+          <div className={styles.reviewSummary}>
+            <span
+              className={
+                reviewRequiredCount > 0
+                  ? styles.reviewCountRequired
+                  : styles.reviewCountClear
+              }
+            >
+              {reviewRequiredCount > 0
+                ? `${reviewRequiredCount} need review`
+                : "No transactions flagged"}
+            </span>
+
+            <span>
+              Review status comes from the
+              extraction pipeline. Confidence is
+              shown separately for context.
+            </span>
+          </div>
+
+          <div
+            className={styles.reviewFilters}
+            aria-label="Transaction review filter"
+          >
+            <button
+              type="button"
+              className={
+                reviewFilter === "all"
+                  ? styles.reviewFilterActive
+                  : undefined
+              }
+              aria-pressed={
+                reviewFilter === "all"
+              }
+              onClick={() =>
+                setReviewFilter("all")
+              }
+            >
+              All ({transactions.length})
+            </button>
+
+            <button
+              type="button"
+              className={
+                reviewFilter === "review"
+                  ? styles.reviewFilterActive
+                  : undefined
+              }
+              aria-pressed={
+                reviewFilter === "review"
+              }
+              onClick={() =>
+                setReviewFilter("review")
+              }
+            >
+              Needs review (
+              {reviewRequiredCount})
+            </button>
+          </div>
+        </div>
+
         <div className={styles.tableWrapper}>
           <table className={styles.transactionTable}>
             <thead>
@@ -1359,6 +1739,8 @@ export function StatementWorkspace({
                 <th>Credit</th>
                 <th>Balance</th>
                 <th>Type</th>
+                <th>Confidence</th>
+                <th>Review</th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -1367,7 +1749,7 @@ export function StatementWorkspace({
               {filteredTransactions.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={7}
+                    colSpan={9}
                     className={styles.emptyTransactions}
                   >
                     No transactions match your search.
@@ -1376,7 +1758,16 @@ export function StatementWorkspace({
               ) : (
                 filteredTransactions.map(
                   (transaction) => (
-                    <tr key={transaction.id}>
+                    <tr
+                      key={transaction.id}
+                      className={
+                        transactionNeedsReview(
+                          transaction,
+                        )
+                          ? styles.reviewRequiredRow
+                          : undefined
+                      }
+                    >
                       <td>
                         {transaction.date ||
                           "—"}
@@ -1435,6 +1826,49 @@ export function StatementWorkspace({
                       </td>
 
                       <td>
+                        {(() => {
+                          const percentage =
+                            confidencePercentage(
+                              transaction.confidence,
+                            );
+
+                          return (
+                            <span
+                              className={[
+                                styles.confidenceBadge,
+                                confidenceClassName(
+                                  transaction.confidence,
+                                ),
+                              ]
+                                .filter(Boolean)
+                                .join(" ")}
+                            >
+                              {percentage === null
+                                ? "—"
+                                : `${percentage}%`}
+                            </span>
+                          );
+                        })()}
+                      </td>
+
+                      <td>
+                        <span
+                          className={[
+                            styles.reviewBadge,
+                            transactionNeedsReview(
+                              transaction,
+                            )
+                              ? styles.reviewBadgeRequired
+                              : styles.reviewBadgeNeutral,
+                          ].join(" ")}
+                        >
+                          {formatReviewStatus(
+                            transaction.reviewStatus,
+                          )}
+                        </span>
+                      </td>
+
+                      <td>
                         <div className={styles.rowActions}>
                           <button
                             type="button"
@@ -1473,6 +1907,189 @@ export function StatementWorkspace({
                       </td>
                     </tr>
                   ),
+                )
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className={styles.transactionSection}>
+        <div className={styles.transactionHeading}>
+          <div>
+            <h2>
+              Correction history (
+              {correctionHistory.length})
+            </h2>
+
+            <p>
+              Persistent audit trail for transaction
+              edits, additions, and deletions.
+            </p>
+          </div>
+        </div>
+
+        <div className={styles.tableWrapper}>
+          <table className={styles.transactionTable}>
+            <thead>
+              <tr>
+                <th>Action</th>
+                <th>Transaction</th>
+                <th>Changes</th>
+                <th>Reason</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {displayedCorrectionHistory.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={5}
+                    className={styles.emptyTransactions}
+                  >
+                    No reviewer corrections have been
+                    recorded for this statement yet.
+                  </td>
+                </tr>
+              ) : (
+                displayedCorrectionHistory.map(
+                  (entry) => {
+                    const changes =
+                      Object.entries(
+                        entry.changes,
+                      );
+
+                    const deletedTransaction =
+                      entry.deleted_transaction;
+
+                    const deletedDescription =
+                      deletedTransaction
+                        ? displayText(
+                            findFirstValue(
+                              deletedTransaction,
+                              [
+                                "description",
+                                "raw_description",
+                              ],
+                            ),
+                            "Deleted transaction",
+                          )
+                        : "Deleted transaction";
+
+                    const deletedDate =
+                      deletedTransaction
+                        ? displayText(
+                            findFirstValue(
+                              deletedTransaction,
+                              [
+                                "date",
+                                "transaction_date",
+                                "raw_date",
+                              ],
+                            ),
+                            "",
+                          )
+                        : "";
+
+                    return (
+                      <tr key={entry.correction_id}>
+                        <td>
+                          <strong>
+                            {entry.operation === "add"
+                              ? "Added"
+                              : entry.operation ===
+                                  "delete"
+                                ? "Deleted"
+                                : "Edited"}
+                          </strong>
+                        </td>
+
+                        <td>
+                          {getHistoryTransactionLabel(
+                            entry,
+                          )}
+
+                          {entry.transaction_deleted &&
+                            entry.operation !==
+                              "delete" && (
+                              <>
+                                {" "}
+                                (later deleted)
+                              </>
+                            )}
+                        </td>
+
+                        <td>
+                          {entry.operation ===
+                          "delete" ? (
+                            <>
+                              <strong>
+                                {deletedDescription}
+                              </strong>
+
+                              {deletedDate && (
+                                <>
+                                  {" — "}
+                                  {deletedDate}
+                                </>
+                              )}
+                            </>
+                          ) : changes.length > 0 ? (
+                            <div>
+                              {changes.map(
+                                ([
+                                  fieldName,
+                                  change,
+                                ]) => (
+                                  <div
+                                    key={`${entry.correction_id}-${fieldName}`}
+                                  >
+                                    <strong>
+                                      {humanizeCorrectionField(
+                                        fieldName,
+                                      )}
+                                      :
+                                    </strong>{" "}
+                                    {formatCorrectionValue(
+                                      fieldName,
+                                      change.original_value,
+                                      currency,
+                                    )}{" "}
+                                    →{" "}
+                                    {formatCorrectionValue(
+                                      fieldName,
+                                      change.corrected_value,
+                                      currency,
+                                    )}
+                                  </div>
+                                ),
+                              )}
+                            </div>
+                          ) : entry.corrected_fields
+                              .length > 0 ? (
+                            entry.corrected_fields
+                              .map(
+                                humanizeCorrectionField,
+                              )
+                              .join(", ")
+                          ) : (
+                            "Audit entry recorded"
+                          )}
+                        </td>
+
+                        <td>
+                          {entry.reason ?? "—"}
+                        </td>
+
+                        <td>
+                          {formatCorrectionTimestamp(
+                            entry.corrected_at,
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  },
                 )
               )}
             </tbody>

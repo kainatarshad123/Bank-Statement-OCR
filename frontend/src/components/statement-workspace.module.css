@@ -294,7 +294,7 @@
 
 .transactionTable {
   width: 100%;
-  min-width: 760px;
+  min-width: 980px;
   border-collapse: collapse;
   background: #ffffff;
 }
@@ -409,8 +409,150 @@
   background: #eef2f7;
 }
 
+.rowActions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .rowActions .deleteButton {
   color: #ef4444;
+}
+
+.reviewToolbar {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid #dbe0d5;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.reviewSummary {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: #6d7a70;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.reviewCountRequired,
+.reviewCountClear {
+  display: inline-flex;
+  min-height: 25px;
+  align-items: center;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.reviewCountRequired {
+  background: #fff0d8;
+  color: #a45d0a;
+}
+
+.reviewCountClear {
+  background: #dcf8e9;
+  color: #08784f;
+}
+
+.reviewFilters {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid #dbe0d5;
+  border-radius: 9px;
+  background: #ffffff;
+}
+
+.reviewFilters button {
+  min-height: 30px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #667085;
+  font-size: 9px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.reviewFilters button:hover {
+  background: #f2f6f3;
+  color: #0b4f4a;
+}
+
+.reviewFilters .reviewFilterActive {
+  background: #e3edea;
+  color: #0b4f4a;
+}
+
+.reviewRequiredRow {
+  background: #fffdf7;
+}
+
+.reviewRequiredRow:hover {
+  background: #fff9eb !important;
+}
+
+.confidenceBadge {
+  display: inline-flex;
+  min-width: 48px;
+  min-height: 24px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: #f2f4f7;
+  color: #667085;
+  font-size: 9px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.confidenceHigh {
+  background: #dcf8e9;
+  color: #08784f;
+}
+
+.confidenceMedium {
+  background: #fff0d8;
+  color: #a45d0a;
+}
+
+.confidenceLow {
+  background: #fee4e2;
+  color: #b42318;
+}
+
+.reviewBadge {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 8px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.reviewBadgeRequired {
+  background: #fff0d8;
+  color: #a45d0a;
+}
+
+.reviewBadgeNeutral {
+  background: #f2f4f7;
+  color: #667085;
 }
 
 .emptyTransactions {
@@ -622,6 +764,19 @@
     flex-direction: column;
   }
 
+  .reviewToolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .reviewFilters {
+    width: 100%;
+  }
+
+  .reviewFilters button {
+    flex: 1 1 0;
+  }
+
   .addButton {
     width: 100%;
     justify-content: center;
@@ -636,7 +791,7 @@
   }
 
   .transactionTable {
-    min-width: 680px;
+    min-width: 900px;
   }
 
   .tableWrapper:has(.emptyTransactions) .transactionTable {

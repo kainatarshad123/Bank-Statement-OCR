@@ -1,101 +1,74 @@
 "use client";
 
-import {
-  CheckCircle2,
-  FileText,
-  Search,
-  ShieldCheck,
-} from "lucide-react";
+import { CheckCircle2, FileText } from "lucide-react";
 
 import styles from "@/components/statementflow-shell.module.css";
+
+const ORB_SIGNALS = [
+  {
+    label: "Native PDF + OCR",
+    position: styles.orbSignalTopLeft,
+  },
+  {
+    label: "Metadata detected",
+    position: styles.orbSignalTopRight,
+  },
+  {
+    label: "Transactions normalized",
+    position: styles.orbSignalMiddleLeft,
+  },
+  {
+    label: "Balances verified",
+    position: styles.orbSignalMiddleRight,
+  },
+  {
+    label: "Source evidence",
+    position: styles.orbSignalBottomLeft,
+  },
+  {
+    label: "CSV + JSON ready",
+    position: styles.orbSignalBottomRight,
+  },
+] as const;
 
 export function ReconDocumentOrb() {
   return (
     <section
       className={styles.intelligenceScene}
-      aria-label="Recon document intelligence animation"
+      aria-label="Recon document intelligence"
     >
-      <div className={styles.sceneGlow} aria-hidden="true" />
-
       <div
-        className={`${styles.signalRail} ${styles.signalRailLeft}`}
+        className={styles.intelligenceGlow}
         aria-hidden="true"
-      >
-        <div className={styles.signalTrack}>
-          <span>5 transactions</span>
-          <span>Opening balance</span>
-          <span>Currency detected</span>
-          <span>Running balance</span>
-          <span>Source linked</span>
-        </div>
-        <div className={styles.signalTrack} aria-hidden="true">
-          <span>5 transactions</span>
-          <span>Opening balance</span>
-          <span>Currency detected</span>
-          <span>Running balance</span>
-          <span>Source linked</span>
-        </div>
-      </div>
+      />
 
-      <div className={styles.orbStage} aria-hidden="true">
-        <div className={styles.orbShadow} />
+      <div className={styles.intelligenceCluster}>
+        {ORB_SIGNALS.map((signal) => (
+          <span
+            key={signal.label}
+            className={`${styles.orbSignal} ${signal.position}`}
+          >
+            <CheckCircle2 size={13} strokeWidth={2.2} />
+            {signal.label}
+          </span>
+        ))}
 
-        <div className={`${styles.orbitRing} ${styles.orbitRingOuter}`}>
-          <span />
-          <span />
-          <span />
-        </div>
+        <div className={styles.reconOrb} aria-hidden="true">
+          <div className={styles.reconOrbGlass} />
 
-        <div className={`${styles.orbitRing} ${styles.orbitRingMiddle}`}>
-          <span />
-          <span />
-        </div>
+          <div className={styles.reconOrbInnerRing} />
 
-        <div className={styles.orbCore}>
-          <div className={styles.orbGlass} />
-          <div className={styles.orbScan} />
+          <div className={styles.reconOrbScan} />
 
-          <div className={styles.orbDocument}>
-            <FileText size={28} strokeWidth={1.8} />
-          </div>
-
-          <div className={`${styles.orbNode} ${styles.orbNodeOne}`}>
-            <Search size={12} />
-          </div>
-
-          <div className={`${styles.orbNode} ${styles.orbNodeTwo}`}>
-            <CheckCircle2 size={12} />
-          </div>
-
-          <div className={`${styles.orbNode} ${styles.orbNodeThree}`}>
-            <ShieldCheck size={12} />
+          <div className={styles.reconOrbDocument}>
+            <FileText size={27} strokeWidth={1.8} />
           </div>
         </div>
 
-        <div className={styles.orbCaption}>
-          <strong>Recon intelligence core</strong>
-          <span>Extract · verify · trace</span>
-        </div>
-      </div>
-
-      <div
-        className={`${styles.signalRail} ${styles.signalRailRight}`}
-        aria-hidden="true"
-      >
-        <div className={styles.signalTrack}>
-          <span>96.3% confidence</span>
-          <span>Balance verified</span>
-          <span>Native text</span>
-          <span>OCR ready</span>
-          <span>Review complete</span>
-        </div>
-        <div className={styles.signalTrack} aria-hidden="true">
-          <span>96.3% confidence</span>
-          <span>Balance verified</span>
-          <span>Native text</span>
-          <span>OCR ready</span>
-          <span>Review complete</span>
-        </div>
+        <div
+          className={styles.reconOrbShadow}
+          aria-hidden="true"
+        />
       </div>
     </section>
   );

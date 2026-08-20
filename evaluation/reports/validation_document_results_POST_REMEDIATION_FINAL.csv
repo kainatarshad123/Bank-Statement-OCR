@@ -1,0 +1,7 @@
+﻿document_id,filename,country,language,document_type,status,processing_status,expected_transactions,predicted_transactions,true_positives,false_positives,false_negatives,transaction_precision,transaction_recall,transaction_f1,transaction_field_accuracy,metadata_accuracy,routing_accuracy,reconciliation_accuracy
+val_01_greenwich,val_01_greenwich.pdf,United Kingdom,English,,scored,completed,7,7,7,0,0,100.0,100.0,100.0,100.0,75.0,100.0,100.0
+val_02_sussex,val_02_sussex.pdf,United Kingdom,English,,scored,completed,13,13,13,0,0,100.0,100.0,100.0,98.9,100.0,100.0,100.0
+val_03_goldsmiths,val_03_goldsmiths.pdf,United Kingdom,English,,scored,review_required,7,7,7,0,0,100.0,100.0,100.0,85.71,75.0,100.0,100.0
+val_04_exeter,val_04_exeter.pdf,United Kingdom,English,,scored,review_required,7,7,7,0,0,100.0,100.0,100.0,71.43,75.0,100.0,100.0
+val_05_sheffield_post,val_05_sheffield_post.pdf,United Kingdom,English,,scored,review_required,5,5,5,0,0,100.0,100.0,100.0,85.71,75.0,100.0,100.0
+val_06_sheffield_branch,val_06_sheffield_branch.pdf,United Kingdom,English,,scored,review_required,3,3,2,1,1,66.67,66.67,66.67,71.43,75.0,100.0,100.0

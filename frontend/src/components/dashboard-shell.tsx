@@ -4,7 +4,7 @@ import {
   AlertCircle,
   ArrowLeft,
   BarChart3,
-  Bell,
+  CheckCircle2,
   ChevronDown,
   FileCheck2,
   FileClock,
@@ -14,8 +14,10 @@ import {
   LoaderCircle,
   LogOut,
   Menu,
+  ScanSearch,
   Search,
   ShieldCheck,
+  Table2,
   Upload,
   X,
 } from "lucide-react";
@@ -24,6 +26,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -38,6 +41,8 @@ import {
   getStatementHistory,
   getStoredStatementFile,
   getStoredStatementResult,
+  logoutUser,
+  type AuthenticatedUser,
   type StatementHistoryItem,
   type StatementProcessingResponse,
 } from "@/lib/api";
@@ -75,7 +80,118 @@ function getStatusClass(status: string | null | undefined): string {
 }
 
 
-export function DashboardShell() {
+const RECON_WORKFLOW_STEPS = [
+  {
+    number: "01",
+    title: "Upload & Inspect",
+    description:
+      "Add a PDF or image statement. Recon detects the document type, layout, and extraction route.",
+  },
+  {
+    number: "02",
+    title: "Extract & Verify",
+    description:
+      "Native text or OCR is normalized, source-grounded, and checked against balances and totals.",
+  },
+  {
+    number: "03",
+    title: "Review & Correct",
+    description:
+      "Review flagged transactions, inspect source evidence, and save persistent corrections.",
+  },
+] as const;
+
+const RECON_CAPABILITIES = [
+  "Native PDF extraction",
+  "Scanned statement OCR",
+  "PDF, JPG, JPEG, PNG",
+  "Transaction parsing",
+  "Debit / credit detection",
+  "Running balance checks",
+  "Statement metadata",
+  "Confidence scoring",
+  "Manual transaction review",
+  "Persistent corrections",
+  "Source-page verification",
+  "CSV + JSON export",
+] as const;
+
+const RECON_FAQS = [
+  {
+    question: "Can Recon process scanned bank statements?",
+    answer:
+      "Yes. Recon accepts PDF, JPG, JPEG, and PNG statements. When native document text is not sufficient, the processing pipeline can use OCR to extract statement content.",
+  },
+  {
+    question: "Does Recon only work with one bank layout?",
+    answer:
+      "Recon is designed around normalized statement data rather than a single fixed visual template. Extraction results are converted into a consistent transaction and metadata structure for verification.",
+  },
+  {
+    question: "How does Recon verify extracted transactions?",
+    answer:
+      "Recon checks statement-level balances and transaction totals, preserves extraction warnings, and exposes confidence and source evidence so questionable values can be reviewed.",
+  },
+  {
+    question: "Can I see where a transaction came from?",
+    answer:
+      "Yes. When source coordinates are available, Recon can open the original statement page and highlight the source region associated with the selected transaction.",
+  },
+  {
+    question: "What happens when an extraction needs review?",
+    answer:
+      "Transactions can be flagged for review based on the processing result. The review workspace lets you inspect, correct, add, or delete transactions and then reruns the stored reconciliation state.",
+  },
+  {
+    question: "Can extracted data be exported?",
+    answer:
+      "Yes. The current review workspace supports transaction CSV export and a JSON export containing the processed statement result.",
+  },
+] as const;
+
+const DEMO_TRANSACTIONS = [
+  {
+    date: "03 Jul",
+    description: "Salary deposit",
+    debit: "—",
+    credit: "85,000.00",
+    status: "Verified",
+  },
+  {
+    date: "04 Jul",
+    description: "ATM withdrawal",
+    debit: "10,000.00",
+    credit: "—",
+    status: "Verified",
+  },
+  {
+    date: "05 Jul",
+    description: "Utility payment",
+    debit: "4,820.00",
+    credit: "—",
+    status: "Review",
+  },
+  {
+    date: "07 Jul",
+    description: "Bank transfer",
+    debit: "12,500.00",
+    credit: "—",
+    status: "Verified",
+  },
+] as const;
+
+interface DashboardShellProps {
+  user: AuthenticatedUser;
+}
+
+function getUserInitial(user: AuthenticatedUser): string {
+  const source = user.display_name.trim() || user.email.trim();
+  return source.charAt(0).toUpperCase() || "R";
+}
+
+export function DashboardShell({
+  user,
+}: DashboardShellProps) {
   const router = useRouter();
   const [activeView, setActiveView] =
     useState<DashboardView>("dashboard");
@@ -110,6 +226,19 @@ export function DashboardShell() {
   const [storedStatementError, setStoredStatementError] =
     useState<string | null>(null);
 
+  const mainAreaRef = useRef<HTMLElement | null>(null);
+
+  const scrollMainAreaToTop = useCallback((): void => {
+    const mainArea = mainAreaRef.current;
+
+    if (!mainArea) {
+      return;
+    }
+
+    mainArea.scrollTop = 0;
+    mainArea.scrollLeft = 0;
+  }, []);
+
 const loadHistory = useCallback(async (): Promise<void> => {
     setHistoryLoading(true);
     setHistoryError(null);
@@ -141,6 +270,16 @@ const loadHistory = useCallback(async (): Promise<void> => {
       window.clearTimeout(timeoutId);
     };
   }, [loadHistory]);
+
+  useEffect(() => {
+    const animationFrameId = window.requestAnimationFrame(() => {
+      scrollMainAreaToTop();
+    });
+
+    return () => {
+      window.cancelAnimationFrame(animationFrameId);
+    };
+  }, [activeView, uploadSessionKey, scrollMainAreaToTop]);
 
   useEffect(() => {
     function closeProfileMenu(event: MouseEvent): void {
@@ -330,10 +469,15 @@ const loadHistory = useCallback(async (): Promise<void> => {
     setUploadSessionKey((current) => current + 1);
   }
 
-  function signOut(): void {
-    window.localStorage.removeItem("ledgerline.authenticated");
+  async function signOut(): Promise<void> {
     setProfileMenuOpen(false);
-    router.replace("/login");
+
+    try {
+      await logoutUser();
+    } finally {
+      router.replace("/login");
+      router.refresh();
+    }
   }
 
   return (
@@ -377,7 +521,6 @@ const loadHistory = useCallback(async (): Promise<void> => {
 
         <div className={styles.headerPageTitle}>
           <span>
-            {activeView === "dashboard" && "Dashboard"}
             {activeView === "history" && "Statement history"}
             {activeView === "stored" && "Statement workspace"}
             {activeView === "analytics" && "Processing analytics"}
@@ -385,14 +528,6 @@ const loadHistory = useCallback(async (): Promise<void> => {
         </div>
 
         <div className={styles.headerActions}>
-          <button
-            type="button"
-            className={styles.notificationButton}
-            aria-label="Notifications"
-          >
-            <Bell size={17} />
-          </button>
-
           <div className={styles.profileMenuWrap} data-profile-menu>
             <button
               type="button"
@@ -401,8 +536,8 @@ const loadHistory = useCallback(async (): Promise<void> => {
               aria-expanded={profileMenuOpen}
               onClick={() => setProfileMenuOpen((current) => !current)}
             >
-              <span className={styles.avatar}>K</span>
-              <span className={styles.profileName}>Kainat</span>
+              <span className={styles.avatar}>{getUserInitial(user)}</span>
+              <span className={styles.profileName}>{user.display_name}</span>
               <ChevronDown
                 className={profileMenuOpen ? styles.chevronOpen : ""}
                 size={15}
@@ -412,9 +547,9 @@ const loadHistory = useCallback(async (): Promise<void> => {
             {profileMenuOpen ? (
               <div className={styles.profileMenu} role="menu">
                 <div className={styles.profileSummary}>
-                  <span className={styles.profileMenuAvatar}>K</span>
+                  <span className={styles.profileMenuAvatar}>{getUserInitial(user)}</span>
                   <div>
-                    <strong>Kainat</strong>
+                    <strong>{user.display_name}</strong>
                     <small>Recon workspace</small>
                   </div>
                 </div>
@@ -423,7 +558,7 @@ const loadHistory = useCallback(async (): Promise<void> => {
                   type="button"
                   role="menuitem"
                   className={styles.signOutButton}
-                  onClick={signOut}
+                  onClick={() => void signOut()}
                 >
                   <LogOut size={16} />
                   Sign out
@@ -587,11 +722,12 @@ const loadHistory = useCallback(async (): Promise<void> => {
 
       </aside>
 
-      <section className={styles.mainArea}>
+      <section ref={mainAreaRef} className={styles.mainArea}>
         {activeView === "dashboard" && (
           <DashboardContent
             key={uploadSessionKey}
             onHistoryChanged={loadHistory}
+            onResultModeChanged={scrollMainAreaToTop}
           />
         )}
 
@@ -638,12 +774,24 @@ const loadHistory = useCallback(async (): Promise<void> => {
 
 interface DashboardContentProps {
   onHistoryChanged: () => void | Promise<void>;
+  onResultModeChanged: () => void;
 }
 
 function DashboardContent({
   onHistoryChanged,
+  onResultModeChanged,
 }: DashboardContentProps) {
   const [resultMode, setResultMode] = useState(false);
+
+  useEffect(() => {
+    const animationFrameId = window.requestAnimationFrame(() => {
+      onResultModeChanged();
+    });
+
+    return () => {
+      window.cancelAnimationFrame(animationFrameId);
+    };
+  }, [resultMode, onResultModeChanged]);
 
   return (
     <div
@@ -657,8 +805,9 @@ function DashboardContent({
             <span>Bank statement OCR</span>
             <h1>Turn a bank statement into verified data.</h1>
             <p>
-              Select one PDF and Recon will upload it, extract its transactions,
-              verify the balances, and open the review workspace automatically.
+              Select a PDF, JPG, or PNG statement and Recon will upload it,
+              extract its transactions, verify the balances, and open the
+              review workspace automatically.
             </p>
           </header>
 
@@ -707,16 +856,321 @@ function DashboardContent({
             <div>
               <strong>Source evidence</strong>
               <span>
-                Extracted values can be traced back to the original PDF.
+                Extracted values can be traced back to the original statement.
               </span>
             </div>
           </article>
         </section>
       ) : null}
+
+      {!resultMode ? (
+        <section
+          className={styles.aboutRecon}
+          aria-labelledby="about-recon-title"
+        >
+          <header className={styles.aboutReconHeading}>
+            <div>
+              <span>How Recon works</span>
+              <h2 id="about-recon-title">
+                From statement to verified data.
+              </h2>
+              <p>
+                Three simple stages keep the workflow clear while Recon handles
+                the detailed extraction and verification work underneath.
+              </p>
+            </div>
+          </header>
+
+          <div
+            className={styles.reconWorkflow}
+            role="list"
+            aria-label="How Recon processes a bank statement"
+          >
+            {RECON_WORKFLOW_STEPS.map((step) => (
+              <article
+                className={styles.reconWorkflowStep}
+                role="listitem"
+                key={step.number}
+              >
+                <div className={styles.reconWorkflowCircle}>
+                  <span>{step.number}</span>
+                </div>
+
+                <div className={styles.reconWorkflowCopy}>
+                  <strong>{step.title}</strong>
+                  <p>{step.description}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {!resultMode ? (
+        <section className={styles.reconExtractionFeature}>
+          <div className={styles.reconExtractionCopy}>
+            <span className={styles.sectionEyebrow}>
+              Statement intelligence
+            </span>
+
+            <h2>
+              From a bank statement to structured, reviewable data.
+            </h2>
+
+            <p className={styles.sectionIntroduction}>
+              Recon combines document extraction, transaction normalization,
+              reconciliation, and source evidence in one review workflow.
+            </p>
+
+            <div className={styles.extractionFeatureList}>
+              <article>
+                <div className={styles.featureIcon}>
+                  <ScanSearch size={19} />
+                </div>
+
+                <div>
+                  <strong>Native text + OCR routing</strong>
+                  <p>
+                    Digital statements can use embedded document text, while
+                    scanned pages can move through the OCR extraction path.
+                  </p>
+                </div>
+              </article>
+
+              <article>
+                <div className={styles.featureIcon}>
+                  <Table2 size={19} />
+                </div>
+
+                <div>
+                  <strong>Structured transaction data</strong>
+                  <p>
+                    Dates, descriptions, debit, credit, and balance values are
+                    normalized into a consistent review table.
+                  </p>
+                </div>
+              </article>
+
+              <article>
+                <div className={styles.featureIcon}>
+                  <ShieldCheck size={19} />
+                </div>
+
+                <div>
+                  <strong>Verify against the source</strong>
+                  <p>
+                    Confidence, raw source text, page information, and
+                    available bounding boxes support transaction-level
+                    verification.
+                  </p>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <div
+            className={styles.reconDemoCard}
+            aria-label="Example Recon extraction result"
+          >
+            <header className={styles.demoDocumentHeader}>
+              <div>
+                <span className={styles.demoStatusDot} />
+
+                <div>
+                  <strong>Statement extraction</strong>
+                  <small>Demo processing result</small>
+                </div>
+              </div>
+
+              <span className={styles.demoFileType}>PDF</span>
+            </header>
+
+            <div className={styles.demoFileRow}>
+              <FileText size={18} />
+
+              <div>
+                <strong>Sample_Bank_Statement.pdf</strong>
+                <span>Native PDF · 4 pages</span>
+              </div>
+
+              <span className={styles.demoVerifiedBadge}>
+                <CheckCircle2 size={13} />
+                Processed
+              </span>
+            </div>
+
+            <section className={styles.demoTransactionCard}>
+              <header>
+                <div>
+                  <span>Extracted transactions</span>
+                  <strong>4 example rows</strong>
+                </div>
+
+                <span>PKR</span>
+              </header>
+
+              <div className={styles.demoTable}>
+                <div className={styles.demoTableHeader}>
+                  <span>Date</span>
+                  <span>Description</span>
+                  <span>Debit</span>
+                  <span>Credit</span>
+                  <span>Status</span>
+                </div>
+
+                {DEMO_TRANSACTIONS.map((transaction) => (
+                  <div
+                    className={styles.demoTableRow}
+                    key={`${transaction.date}-${transaction.description}`}
+                  >
+                    <span>{transaction.date}</span>
+                    <strong>{transaction.description}</strong>
+                    <span>{transaction.debit}</span>
+                    <span>{transaction.credit}</span>
+
+                    <small
+                      className={
+                        transaction.status === "Review"
+                          ? styles.demoReviewStatus
+                          : styles.demoVerifiedStatus
+                      }
+                    >
+                      {transaction.status}
+                    </small>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <div className={styles.demoResultFooter}>
+              <span>
+                <CheckCircle2 size={14} />
+                Balance check passed
+              </span>
+
+              <span>
+                <FileCheck2 size={14} />
+                Source evidence available
+              </span>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {!resultMode ? (
+        <section className={styles.reconCapabilities}>
+          <header>
+            <span className={styles.sectionEyebrow}>
+              Recon capabilities
+            </span>
+
+            <h2>One workflow for the complete statement review.</h2>
+
+            <p>
+              The interface brings together the extraction, reconciliation,
+              correction, and export features already available in Recon.
+            </p>
+          </header>
+
+          <div className={styles.capabilityCloud}>
+            {RECON_CAPABILITIES.map((capability) => (
+              <span key={capability}>{capability}</span>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {!resultMode ? (
+        <section
+          className={styles.reconFaq}
+          aria-labelledby="recon-faq-title"
+        >
+          <header>
+            <span className={styles.sectionEyebrow}>
+              Frequently asked questions
+            </span>
+
+            <h2 id="recon-faq-title">
+              Everything you need to know about Recon.
+            </h2>
+
+            <p>
+              A quick overview of the statement-processing and review workflow.
+            </p>
+          </header>
+
+          <div className={styles.faqList}>
+            {RECON_FAQS.map((faq) => (
+              <details className={styles.faqItem} key={faq.question}>
+                <summary>
+                  <span>{faq.question}</span>
+                  <ChevronDown size={18} />
+                </summary>
+
+                <div className={styles.faqAnswer}>
+                  <p>{faq.answer}</p>
+                </div>
+              </details>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {!resultMode ? (
+        <footer className={styles.reconFooter}>
+          <div className={styles.footerMain}>
+            <div className={styles.footerBrand}>
+              <div className={styles.footerLogo}>
+                <span />
+                <span />
+                <span />
+                <span />
+                <span />
+                <span />
+              </div>
+
+              <div>
+                <strong>Recon</strong>
+                <p>
+                  Bank statement extraction, reconciliation, and
+                  source-grounded review.
+                </p>
+              </div>
+            </div>
+
+            <div className={styles.footerColumns}>
+              <div>
+                <strong>Processing</strong>
+                <span>Native PDF extraction</span>
+                <span>OCR fallback</span>
+                <span>Transaction parsing</span>
+              </div>
+
+              <div>
+                <strong>Verification</strong>
+                <span>Balance checks</span>
+                <span>Confidence review</span>
+                <span>Source evidence</span>
+              </div>
+
+              <div>
+                <strong>Output</strong>
+                <span>CSV export</span>
+                <span>JSON export</span>
+                <span>Correction history</span>
+              </div>
+            </div>
+          </div>
+
+          <div className={styles.footerBottom}>
+            <span>© 2026 Recon</span>
+            <span>Intelligent bank statement processing</span>
+          </div>
+        </footer>
+      ) : null}
     </div>
   );
 }
-
 
 interface StoredStatementViewProps {
   file: File;

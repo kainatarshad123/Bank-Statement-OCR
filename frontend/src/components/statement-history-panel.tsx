@@ -6,7 +6,6 @@ import {
   Clock3,
   FileText,
   LoaderCircle,
-  RefreshCw,
   Search,
   ShieldAlert,
   Trash2,
@@ -120,7 +119,6 @@ export function StatementHistoryPanel({
   loading,
   error,
   openingStatementId,
-  onRefresh,
   onOpenStatement,
   onDeleteStatement,
   onClearHistory,
@@ -186,7 +184,7 @@ export function StatementHistoryPanel({
     }
 
     const confirmed = window.confirm(
-      `Delete "${statement.original_filename}"?\n\nThis permanently removes the stored PDF, result data, and history record.`,
+      `Delete "${statement.original_filename}"?\n\nThis permanently removes the stored statement file, result data, and history record.`,
     );
 
     if (!confirmed) {
@@ -207,7 +205,7 @@ export function StatementHistoryPanel({
     }
 
     const confirmed = window.confirm(
-      `Clear all ${statements.length} statement records?\n\nThis permanently deletes every stored PDF, result, and history record. This cannot be undone.`,
+      `Clear all ${statements.length} statement records?\n\nThis permanently deletes every stored statement file, result, and history record. This cannot be undone.`,
     );
 
     if (!confirmed) {
@@ -238,29 +236,6 @@ export function StatementHistoryPanel({
         <div className={styles.headerActions}>
           <button
             type="button"
-            className={styles.refreshButton}
-            onClick={() => void onRefresh()}
-            disabled={
-              loading ||
-              clearingHistory ||
-              deletingStatementId !== null ||
-              openingStatementId !== null
-            }
-          >
-            <RefreshCw
-              size={17}
-              className={
-                loading
-                  ? styles.spinning
-                  : undefined
-              }
-            />
-
-            Refresh
-          </button>
-
-          <button
-            type="button"
             className={styles.clearButton}
             onClick={clearHistory}
             disabled={
@@ -276,10 +251,10 @@ export function StatementHistoryPanel({
                 size={17}
               />
             ) : (
-              <Trash2 size={17} />
+              <Trash2 size={15} />
             )}
 
-            {clearingHistory ? "Clearing…" : "Clear history"}
+            {clearingHistory ? "Clearing…" : "Clear all"}
           </button>
         </div>
       </header>

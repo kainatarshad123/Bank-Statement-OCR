@@ -1,12 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { useRouter } from "next/navigation";
+import {
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import type { FormEvent } from "react";
 
 import {
   ArrowRight,
+  CheckCircle2,
+  Circle,
   Eye,
   EyeOff,
   FileCheck2,
@@ -15,97 +21,31 @@ import {
   Sparkles,
 } from "lucide-react";
 
+import {
+  getCurrentUser,
+  loginUser,
+  registerUser,
+} from "@/lib/api";
+
 import styles from "./login.module.css";
 
-/* =========================================================
-   RECON LOGO
-   Custom OCR / source-verification mark.
-   Replaces only the old Landmark icon.
-   ========================================================= */
+type AuthMode = "login" | "signup";
 
-function ReconMark() {
+function ReconStar() {
   return (
-    <svg
+    <span
+      className={styles.reconStar}
       aria-hidden="true"
-      className={styles.reconMark}
-      viewBox="0 0 44 44"
-      fill="none"
     >
-      <path
-        d="M13 16V13.8C13 12.81 13.81 12 14.8 12H17"
-        stroke="currentColor"
-        strokeWidth="2.3"
-        strokeLinecap="round"
-      />
-
-      <path
-        d="M27 12H29.2C30.19 12 31 12.81 31 13.8V16"
-        stroke="currentColor"
-        strokeWidth="2.3"
-        strokeLinecap="round"
-      />
-
-      <path
-        d="M31 28V30.2C31 31.19 30.19 32 29.2 32H27"
-        stroke="currentColor"
-        strokeWidth="2.3"
-        strokeLinecap="round"
-      />
-
-      <path
-        d="M17 32H14.8C13.81 32 13 31.19 13 30.2V28"
-        stroke="currentColor"
-        strokeWidth="2.3"
-        strokeLinecap="round"
-      />
-
-      <path
-        d="M17 19H27"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-
-      <path
-        d="M17 23H25"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-
-      <path
-        d="M17 27H22"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-
-      <circle
-        cx="28.5"
-        cy="27.5"
-        r="3.1"
-        fill="currentColor"
-      />
-
-      <path
-        d="M30.7 29.7L33.4 32.4"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-    </svg>
+      <i />
+      <i />
+      <i />
+      <i />
+      <i />
+      <i />
+    </span>
   );
 }
-
-/* =========================================================
-   OCR ORB
-   Decorative only.
-   Represents:
-   - source PDF
-   - OCR scanning
-   - extracted transaction
-   - reconciliation
-   ========================================================= */
 
 function OcrOrb() {
   return (
@@ -168,7 +108,7 @@ function OcrOrb() {
         </div>
 
         <div className={styles.orbCenterMark}>
-          <ReconMark />
+          <ReconStar />
         </div>
       </div>
 
@@ -180,41 +120,201 @@ function OcrOrb() {
   );
 }
 
+function isValidEmail(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
+    value.trim(),
+  );
+}
+
 export default function LoginPage() {
   const router = useRouter();
 
-  const [showPassword, setShowPassword] = useState(false);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [mode, setMode] =
+    useState<AuthMode>("login");
 
-  function handleSubmit(
+  const [displayName, setDisplayName] =
+    useState("");
+
+  const [email, setEmail] =
+    useState("");
+
+  const [password, setPassword] =
+    useState("");
+
+  const [confirmPassword, setConfirmPassword] =
+    useState("");
+
+  const [rememberMe, setRememberMe] =
+    useState(false);
+
+  const [showPassword, setShowPassword] =
+    useState(false);
+
+  const [showConfirmPassword, setShowConfirmPassword] =
+    useState(false);
+
+  const [submitting, setSubmitting] =
+    useState(false);
+
+  const [error, setError] =
+    useState("");
+
+  const passwordChecks = useMemo(
+    () => [
+      {
+        label: "At least 8 characters",
+        valid: password.length >= 8,
+      },
+      {
+        label: "One uppercase letter",
+        valid: /[A-Z]/.test(password),
+      },
+      {
+        label: "One lowercase letter",
+        valid: /[a-z]/.test(password),
+      },
+      {
+        label: "One number",
+        valid: /\d/.test(password),
+      },
+      {
+        label: "One special character",
+        valid: /[^A-Za-z0-9\s]/.test(password),
+      },
+    ],
+    [password],
+  );
+
+  const passwordIsStrong =
+    passwordChecks.every((check) => check.valid);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function redirectAuthenticatedUser(): Promise<void> {
+      try {
+        await getCurrentUser();
+
+        if (!cancelled) {
+          router.replace("/");
+        }
+      } catch {
+        // No active session. Remain on the auth screen.
+      }
+    }
+
+    void redirectAuthenticatedUser();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
+
+  function switchMode(nextMode: AuthMode): void {
+    setMode(nextMode);
+    setError("");
+    setPassword("");
+    setConfirmPassword("");
+    setShowPassword(false);
+    setShowConfirmPassword(false);
+  }
+
+  async function handleSubmit(
     event: FormEvent<HTMLFormElement>,
-  ) {
+  ): Promise<void> {
     event.preventDefault();
 
-    if (!email.trim() || !password.trim()) {
+    if (submitting) {
+      return;
+    }
+
+    const normalizedEmail =
+      email.trim();
+
+    if (!normalizedEmail || !password) {
       setError(
         "Enter your email and password to continue.",
       );
       return;
     }
 
+    if (!isValidEmail(normalizedEmail)) {
+      setError(
+        "Enter a valid email address.",
+      );
+      return;
+    }
+
+    if (mode === "signup") {
+      if (displayName.trim().length < 2) {
+        setError(
+          "Enter your name to create an account.",
+        );
+        return;
+      }
+
+      if (!passwordIsStrong) {
+        setError(
+          "Choose a stronger password that meets every requirement below.",
+        );
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        setError(
+          "The passwords do not match.",
+        );
+        return;
+      }
+    }
+
+    setSubmitting(true);
     setError("");
 
-    window.localStorage.setItem(
-      "ledgerline.authenticated",
-      "true",
-    );
+    try {
+      if (mode === "signup") {
+        await registerUser({
+          display_name: displayName.trim(),
+          email: normalizedEmail,
+          password,
+          remember_me: rememberMe,
+        });
+      } else {
+        await loginUser({
+          email: normalizedEmail,
+          password,
+          remember_me: rememberMe,
+        });
+      }
 
-    router.replace("/");
+      router.replace("/");
+      router.refresh();
+    } catch (submitError) {
+      setError(
+        submitError instanceof Error
+          ? submitError.message
+          : mode === "signup"
+            ? "Unable to create your account."
+            : "Unable to sign in.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
     <main className={styles.page}>
       <section
-        className={styles.shell}
-        aria-label="Recon sign in"
+        className={`${styles.shell} ${
+          mode === "signup"
+            ? styles.shellSignup
+            : ""
+        }`}
+        aria-label={
+          mode === "signup"
+            ? "Create a Recon account"
+            : "Recon sign in"
+        }
       >
         <aside className={styles.brandPanel}>
           <div
@@ -224,13 +324,13 @@ export default function LoginPage() {
 
           <Link
             className={styles.brand}
-            href="/"
+            href="/login"
           >
             <span
               className={styles.logoMark}
               aria-hidden="true"
             >
-              <ReconMark />
+              <ReconStar />
             </span>
 
             <span>Recon</span>
@@ -274,7 +374,7 @@ export default function LoginPage() {
               className={styles.logoMark}
               aria-hidden="true"
             >
-              <ReconMark />
+              <ReconStar />
             </span>
 
             Recon
@@ -290,22 +390,47 @@ export default function LoginPage() {
               </span>
 
               <p className={styles.eyebrow}>
-                Secure workspace access
+                {mode === "signup"
+                  ? "Create secure workspace access"
+                  : "Secure workspace access"}
               </p>
 
-              <h2>Welcome back</h2>
+              <h2>
+                {mode === "signup"
+                  ? "Create your account"
+                  : "Welcome back"}
+              </h2>
 
               <p>
-                Sign in to continue to your statement
-                workspace.
+                {mode === "signup"
+                  ? "Create an account to access your Recon statement workspace."
+                  : "Sign in to continue to your statement workspace."}
               </p>
             </div>
 
             <form
               className={styles.form}
-              onSubmit={handleSubmit}
+              onSubmit={(event) => {
+                void handleSubmit(event);
+              }}
               noValidate
             >
+              {mode === "signup" ? (
+                <label className={styles.field}>
+                  <span>Name</span>
+
+                  <input
+                    autoComplete="name"
+                    onChange={(event) =>
+                      setDisplayName(event.target.value)
+                    }
+                    placeholder="Your name"
+                    type="text"
+                    value={displayName}
+                  />
+                </label>
+              ) : null}
+
               <label className={styles.field}>
                 <span>Email address</span>
 
@@ -328,11 +453,19 @@ export default function LoginPage() {
                   className={styles.passwordControl}
                 >
                   <input
-                    autoComplete="current-password"
+                    autoComplete={
+                      mode === "signup"
+                        ? "new-password"
+                        : "current-password"
+                    }
                     onChange={(event) =>
                       setPassword(event.target.value)
                     }
-                    placeholder="Enter your password"
+                    placeholder={
+                      mode === "signup"
+                        ? "Create a strong password"
+                        : "Enter your password"
+                    }
                     type={
                       showPassword
                         ? "text"
@@ -363,18 +496,90 @@ export default function LoginPage() {
                 </span>
               </label>
 
+              {mode === "signup" ? (
+                <>
+                  <div
+                    className={styles.passwordRequirements}
+                    aria-label="Password requirements"
+                  >
+                    {passwordChecks.map((check) => (
+                      <span
+                        key={check.label}
+                        className={
+                          check.valid
+                            ? styles.passwordRequirementMet
+                            : styles.passwordRequirement
+                        }
+                      >
+                        {check.valid ? (
+                          <CheckCircle2 size={13} />
+                        ) : (
+                          <Circle size={13} />
+                        )}
+                        {check.label}
+                      </span>
+                    ))}
+                  </div>
+
+                  <label className={styles.field}>
+                    <span>Confirm password</span>
+
+                    <span
+                      className={styles.passwordControl}
+                    >
+                      <input
+                        autoComplete="new-password"
+                        onChange={(event) =>
+                          setConfirmPassword(
+                            event.target.value,
+                          )
+                        }
+                        placeholder="Re-enter your password"
+                        type={
+                          showConfirmPassword
+                            ? "text"
+                            : "password"
+                        }
+                        value={confirmPassword}
+                      />
+
+                      <button
+                        aria-label={
+                          showConfirmPassword
+                            ? "Hide confirmed password"
+                            : "Show confirmed password"
+                        }
+                        onClick={() =>
+                          setShowConfirmPassword(
+                            (current) => !current,
+                          )
+                        }
+                        type="button"
+                      >
+                        {showConfirmPassword ? (
+                          <EyeOff size={18} />
+                        ) : (
+                          <Eye size={18} />
+                        )}
+                      </button>
+                    </span>
+                  </label>
+                </>
+              ) : null}
+
               <div className={styles.formOptions}>
                 <label className={styles.remember}>
-                  <input type="checkbox" />
+                  <input
+                    checked={rememberMe}
+                    onChange={(event) =>
+                      setRememberMe(
+                        event.target.checked,
+                      )
+                    }
+                    type="checkbox"
+                  />
                   <span>Remember me</span>
                 </label>
-
-                <button
-                  className={styles.textButton}
-                  type="button"
-                >
-                  Forgot password?
-                </button>
               </div>
 
               {error ? (
@@ -388,80 +593,50 @@ export default function LoginPage() {
 
               <button
                 className={styles.submit}
+                disabled={submitting}
                 type="submit"
               >
-                Sign in
-                <ArrowRight size={18} />
+                {submitting
+                  ? mode === "signup"
+                    ? "Creating account…"
+                    : "Signing in…"
+                  : mode === "signup"
+                    ? "Create account"
+                    : "Sign in"}
+
+                {!submitting ? (
+                  <ArrowRight size={18} />
+                ) : null}
               </button>
             </form>
 
-            <div className={styles.divider}>
-              <span>or continue with</span>
-            </div>
-
-            <div className={styles.socialRow}>
-              <button
-                type="button"
-                aria-label="Continue with Google"
-              >
-                <svg
-                  aria-hidden="true"
-                  className={styles.googleMark}
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    fill="#4285F4"
-                    d="M21.6 12.23c0-.71-.06-1.39-.18-2.05H12v3.88h5.39a4.61 4.61 0 0 1-2 3.03v2.52h3.24c1.9-1.75 2.97-4.33 2.97-7.38Z"
-                  />
-
-                  <path
-                    fill="#34A853"
-                    d="M12 22c2.7 0 4.97-.9 6.63-2.39l-3.24-2.52c-.9.6-2.05.96-3.39.96-2.61 0-4.82-1.76-5.61-4.13H3.04v2.59A10 10 0 0 0 12 22Z"
-                  />
-
-                  <path
-                    fill="#FBBC05"
-                    d="M6.39 13.92A6.02 6.02 0 0 1 6.08 12c0-.67.12-1.32.31-1.92V7.49H3.04A10 10 0 0 0 2 12c0 1.61.38 3.14 1.04 4.51l3.35-2.59Z"
-                  />
-
-                  <path
-                    fill="#EA4335"
-                    d="M12 5.95c1.47 0 2.79.5 3.83 1.5l2.87-2.87A9.62 9.62 0 0 0 12 2a10 10 0 0 0-8.96 5.49l3.35 2.59C7.18 7.71 9.39 5.95 12 5.95Z"
-                  />
-                </svg>
-
-                Google
-              </button>
-
-              <button
-                type="button"
-                aria-label="Continue with Microsoft"
-              >
-                <span
-                  className={styles.microsoftMark}
-                  aria-hidden="true"
-                >
-                  <i />
-                  <i />
-                  <i />
-                  <i />
-                </span>
-
-                Microsoft
-              </button>
-            </div>
-
             <div className={styles.signupPrompt}>
-              <span>New to Recon?</span>
+              <span>
+                {mode === "signup"
+                  ? "Already have an account?"
+                  : "New to Recon?"}
+              </span>
 
-              <button type="button">
-                Create an account
+              <button
+                type="button"
+                onClick={() =>
+                  switchMode(
+                    mode === "signup"
+                      ? "login"
+                      : "signup",
+                  )
+                }
+              >
+                {mode === "signup"
+                  ? "Sign in"
+                  : "Create an account"}
               </button>
             </div>
 
             <p className={styles.demoNote}>
-              Sign in to access your upload and review
-              workspace.
+              {mode === "signup"
+                ? "Your password is stored only as a secure hash."
+                : "Sign in to access your upload and review workspace."}
             </p>
           </div>
         </section>

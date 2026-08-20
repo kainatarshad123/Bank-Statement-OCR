@@ -157,7 +157,7 @@ export function UploadZone({
       try {
         /*
          * Step 1:
-         * Upload immediately after the user selects/drops the PDF.
+         * Upload immediately after the user selects/drops a statement.
          */
         const upload =
           await uploadStatement(file);
@@ -217,6 +217,8 @@ export function UploadZone({
     disabled: isUploading || isProcessing,
     accept: {
       "application/pdf": [".pdf"],
+      "image/jpeg": [".jpg", ".jpeg"],
+      "image/png": [".png"],
     },
   });
 
@@ -292,7 +294,7 @@ export function UploadZone({
             Statement upload
           </span>
 
-          <h2>Upload a bank-statement PDF</h2>
+          <h2>Upload a bank statement</h2>
         </div>
 
         <span className="local-badge">
@@ -326,7 +328,7 @@ export function UploadZone({
             ? "Uploading your statement..."
             : isDragActive
               ? "Drop your statement here"
-              : "Drag and drop your PDF here"}
+              : "Drop your statement here"}
         </strong>
 
         {!isUploading && (
@@ -335,9 +337,10 @@ export function UploadZone({
               or click to select a file
             </span>
 
-            <small>
-              PDF only · Maximum 15 MB
-            </small>
+            <div className="upload-meta">
+              <span>PDF · JPG · JPEG · PNG</span>
+              <small>15 MB max</small>
+            </div>
           </>
         )}
       </div>
@@ -347,8 +350,7 @@ export function UploadZone({
           <AlertCircle size={18} />
 
           <span>
-            Use a valid PDF file smaller than
-            15 MB.
+            Use a PDF, JPG, JPEG, or PNG statement smaller than 15 MB.
           </span>
         </div>
       )}

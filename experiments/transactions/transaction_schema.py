@@ -33,7 +33,7 @@ class TransactionSource:
     """
 
     page_number: int
-    bounding_box: BoundingBox
+    bounding_box: BoundingBox | None
     extraction_method: str
     source_text: str
     confidence: float
@@ -60,6 +60,16 @@ class TransactionSource:
             raise ValueError(
                 "Transaction source confidence must be between 0.0 and 1.0."
             )
+
+        if self.bounding_box is None:
+            if is_manual:
+                raise ValueError(
+                    "Manual transaction source requires a bounding box."
+                )
+
+            # Provider/fallback transactions may have truthful page-level
+            # provenance without a precise row box. Do not fabricate geometry.
+            return
 
         required_coordinates = {
             "x0",

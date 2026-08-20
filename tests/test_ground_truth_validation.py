@@ -8,8 +8,8 @@ from jsonschema import Draft202012Validator, FormatChecker
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-SCHEMA_PATH = PROJECT_ROOT / "datasets" / "schemas" / "ground-truth.schema.json"
-ANNOTATIONS_DIR = PROJECT_ROOT / "datasets" / "annotations"
+SCHEMA_PATH = PROJECT_ROOT / "evaluation" / "datasets" / "schemas" / "ground-truth.schema.json"
+ANNOTATIONS_DIR = PROJECT_ROOT / "evaluation" / "datasets" / "annotations"
 
 
 def load_json(path: Path) -> dict:

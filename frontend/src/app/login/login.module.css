@@ -1358,3 +1358,112 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* =========================================================
+   RECON AUTH — CANONICAL SIX-RAY STAR
+   ========================================================= */
+
+.reconStar {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: currentColor;
+}
+
+.reconStar::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px rgba(218, 239, 230, 0.34);
+  transform: translate(-50%, -50%);
+}
+
+.reconStar i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: block;
+  width: 9px;
+  height: 2px;
+  margin-top: -1px;
+  margin-left: -1px;
+  border-radius: 999px;
+  background: currentColor;
+  transform-origin: 1px 1px;
+}
+
+.reconStar i:nth-child(1) {
+  transform: rotate(0deg) translateX(7px);
+}
+
+.reconStar i:nth-child(2) {
+  transform: rotate(60deg) translateX(7px);
+}
+
+.reconStar i:nth-child(3) {
+  transform: rotate(120deg) translateX(7px);
+}
+
+.reconStar i:nth-child(4) {
+  transform: rotate(180deg) translateX(7px);
+}
+
+.reconStar i:nth-child(5) {
+  transform: rotate(240deg) translateX(7px);
+}
+
+.reconStar i:nth-child(6) {
+  transform: rotate(300deg) translateX(7px);
+}
+
+/* =========================================================
+   REAL LOGIN / ACCOUNT CREATION
+   ========================================================= */
+
+.shellSignup {
+  min-height: 620px;
+}
+
+.passwordRequirements {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 10px;
+  padding: 2px 1px 3px;
+}
+
+.passwordRequirement,
+.passwordRequirementMet {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+  color: #87928a;
+  font-size: 9px;
+  line-height: 1.3;
+}
+
+.passwordRequirementMet {
+  color: #087a5f;
+}
+
+.passwordRequirement svg,
+.passwordRequirementMet svg {
+  flex: 0 0 auto;
+}
+
+.submit:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+
+@media (max-width: 700px) {
+  .passwordRequirements {
+    grid-template-columns: 1fr;
+  }
+}

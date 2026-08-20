@@ -826,9 +826,17 @@ def _reconcile_mutated_statement(
         reconciliation_data
     )
 
+    reconciled_value = reconciliation_data.get(
+        "is_reconciled"
+    )
+
     statement_result["is_reconciled"] = (
-        reconciliation_data.get("status")
-        == "reconciled"
+        reconciled_value
+        if isinstance(reconciled_value, bool)
+        else (
+            reconciliation_data.get("status")
+            == "reconciled"
+        )
     )
 
     statement_result["processing_status"] = (
@@ -1029,9 +1037,17 @@ def apply_transaction_correction(
         )
     )
 
+    reconciled_value = reconciliation_data.get(
+        "is_reconciled"
+    )
+
     is_reconciled = (
-        reconciliation_data.get("status")
-        == "reconciled"
+        reconciled_value
+        if isinstance(reconciled_value, bool)
+        else (
+            reconciliation_data.get("status")
+            == "reconciled"
+        )
     )
 
     processing_status = determine_processing_status(

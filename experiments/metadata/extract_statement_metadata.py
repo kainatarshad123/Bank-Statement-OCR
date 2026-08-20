@@ -442,6 +442,69 @@ def _extract_account_number(
 
                 break
 
+    # Explicit French account-number labels.
+    #
+    # Common forms include:
+    #
+    #     Votre compte n° 1234567890
+    #     Compte no 1234567890
+    #     Compte numéro 1234567890
+    #     Numéro de compte 1234567890
+    #
+    # Require an explicit number marker or the full "numéro de
+    # compte" label. A bare occurrence of "compte" is deliberately
+    # insufficient because ordinary narrative text frequently uses
+    # that word.
+    if not candidates:
+        french_account_pattern = re.compile(
+            r"\b(?:"
+            r"compte\s*(?:"
+            r"n(?:[°º]|o\.?)"
+            r"|num[eé]ro"
+            r")"
+            r"|num[eé]ro\s+de\s+compte"
+            r")"
+            r"\s*[:#-]?\s*"
+            r"(?P<value>[A-Z0-9][A-Z0-9 -]{3,})"
+            r"(?=\s*$)",
+            re.IGNORECASE,
+        )
+
+        for line in lines:
+            text = _normalize_unicode_text(
+                _line_text(line)
+            )
+
+            match = french_account_pattern.search(
+                text
+            )
+
+            if not match:
+                continue
+
+            raw_candidate = match.group(
+                "value"
+            ).strip()
+
+            compact = re.sub(
+                r"[^A-Za-z0-9]",
+                "",
+                raw_candidate,
+            )
+
+            if len(compact) >= 4:
+                candidates.append(
+                    (
+                        compact,
+                        line,
+                        min(
+                            0.98,
+                            _line_confidence(line)
+                            + 0.02,
+                        ),
+                    )
+                )
+
     # Same-line generic account/IBAN form:
     # "Account IT00 ... Period 01/07/2026 - 31/07/2026"
     if not candidates:
@@ -505,6 +568,51 @@ def _extract_account_number(
                         min(0.97, _line_confidence(value_line) + 0.01),
                     )
                 )
+
+    # Standalone IBAN form.
+    #
+    # Some statements print the IBAN as its own line without an
+    # "IBAN" or "Account" label, for example:
+    #
+    #     DE89 3704 0044 0532 0130 00
+    #
+    # IBANs are 15-34 alphanumeric characters and begin with a
+    # two-letter country code followed by two check digits.
+    # Restrict this rule to a complete standalone line so ordinary
+    # transaction descriptions are not treated as account identifiers.
+    if not candidates:
+        standalone_iban_pattern = re.compile(
+            r"^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$",
+            re.IGNORECASE,
+        )
+
+        for line in lines[:80]:
+            candidate = _normalize_unicode_text(
+                _line_text(line)
+            ).strip()
+
+            compact = re.sub(
+                r"[^A-Za-z0-9]",
+                "",
+                candidate,
+            ).upper()
+
+            if not standalone_iban_pattern.fullmatch(
+                compact
+            ):
+                continue
+
+            candidates.append(
+                (
+                    compact,
+                    line,
+                    min(
+                        0.97,
+                        _line_confidence(line) + 0.01,
+                    ),
+                )
+            )
+            break
 
     if not candidates:
         for line in lines[:12]:
@@ -1283,6 +1391,19 @@ def _extract_country(
 def _extract_currency(
     lines: list[LineRecord],
 ) -> MetadataField:
+    """
+    Extract statement currency from explicit document evidence.
+
+    Evidence priority:
+
+    1. Explicit ISO currency codes.
+    2. Unambiguous dedicated currency symbols.
+    3. Existing repeated-dollar heuristic.
+
+    Ambiguous symbols such as $ and yen/yuan symbols are not
+    newly generalized here.
+    """
+
     currency_patterns = (
         ("EUR", re.compile(r"\bEUR\b", re.IGNORECASE)),
         ("USD", re.compile(r"\bUSD\b", re.IGNORECASE)),
@@ -1297,6 +1418,7 @@ def _extract_currency(
         ("KRW", re.compile(r"\bKRW\b", re.IGNORECASE)),
     )
 
+    # Explicit ISO currency codes remain the strongest evidence.
     for line in lines[:80]:
         text = _line_text(line)
 
@@ -1315,12 +1437,89 @@ def _extract_currency(
                     needs_review=False,
                 )
 
+    # Euro has a dedicated unambiguous currency symbol.
+    #
+    # Use the Unicode escape rather than a literal euro character
+    # so Windows console/file encoding cannot corrupt the source.
+    euro_symbol = "\u20ac"
+
+    euro_lines: list[LineRecord] = []
+
+    for line in lines[:120]:
+        text = _line_text(line)
+
+        if euro_symbol in text:
+            euro_lines.append(line)
+
+    if euro_lines:
+        selected_line = euro_lines[0]
+        evidence_count = len(euro_lines)
+
+        confidence = min(
+            0.97,
+            0.90 + min(
+                0.07,
+                evidence_count * 0.02,
+            ),
+        )
+
+        return _field_from_line(
+            value="EUR",
+            raw_value=euro_symbol,
+            line=selected_line,
+            confidence=confidence,
+            needs_review=False,
+        )
+
+
+    # Explicit EURO / EUROS currency labels.
+    #
+    # Many statements spell out the currency name in table headers
+    # instead of using the ISO code or currency symbol, for example:
+    #
+    #     DEBIT
+    #     EUROS
+    #     CREDIT
+    #     EUROS
+    #
+    # Restrict this rule to a standalone currency-label line. This
+    # avoids inferring EUR merely because narrative text happens to
+    # mention euros.
+    euro_word_pattern = re.compile(
+        r"^\s*EUROS?(?:\s+EUROS?)*\s*$",
+        re.IGNORECASE,
+    )
+
+    for line in lines[:120]:
+        text = _normalize_unicode_text(
+            _line_text(line)
+        ).strip()
+
+        match = euro_word_pattern.fullmatch(text)
+
+        if match:
+            return _field_from_line(
+                value="EUR",
+                raw_value=match.group(0).strip(),
+                line=line,
+                confidence=min(
+                    0.95,
+                    _line_confidence(line) + 0.04,
+                ),
+                needs_review=False,
+            )
+
+    # Preserve the existing dollar heuristic unchanged for now.
+    # Dollar-symbol disambiguation will be evaluated separately.
     dollar_lines: list[LineRecord] = []
 
     for line in lines:
         text = _line_text(line)
 
-        if re.search(r"\$\s*[\d,]+\.\d{2}", text):
+        if re.search(
+            r"\$\s*[\d,]+\.\d{2}",
+            text,
+        ):
             dollar_lines.append(line)
 
     if not dollar_lines:
@@ -1331,7 +1530,10 @@ def _extract_currency(
 
     confidence = min(
         0.94,
-        0.78 + min(0.16, evidence_count * 0.02),
+        0.78 + min(
+            0.16,
+            evidence_count * 0.02,
+        ),
     )
 
     return _field_from_line(
@@ -1341,6 +1543,7 @@ def _extract_currency(
         confidence=confidence,
         needs_review=evidence_count < 2,
     )
+
 
 def _extract_same_line_value(
     lines: list[LineRecord],

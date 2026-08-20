@@ -95,6 +95,18 @@ def _validate_bounding_box(
     }
 
 
+def _optional_bounding_box(
+    bounding_box: Any,
+) -> dict[str, float | str] | None:
+    # Return validated row geometry when it exists.
+    if bounding_box is None:
+        return None
+
+    return _validate_bounding_box(
+        bounding_box
+    )
+
+
 def build_transaction_source(
     line: LineRecord,
     *,
@@ -118,7 +130,7 @@ def build_transaction_source(
 
     return TransactionSource(
         page_number=page_number,
-        bounding_box=_validate_bounding_box(
+        bounding_box=_optional_bounding_box(
             line.get("bounding_box")
         ),
         extraction_method=extraction_method,

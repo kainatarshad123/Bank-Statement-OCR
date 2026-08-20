@@ -2800,15 +2800,15 @@ body {
 
 .pdf-source-highlight {
   position: absolute;
-  z-index: 5;
+  z-index: 20;
   min-width: 4px;
-  min-height: 4px;
-  border: 2px solid #f04438;
-  border-radius: 4px;
-  background: rgba(240, 68, 56, 0.18);
+  min-height: 6px;
+  border: 2px solid #ef2b2d;
+  border-radius: 3px;
+  background: rgba(239, 43, 45, 0.16);
   box-shadow:
-    0 0 0 2px rgba(255, 255, 255, 0.92),
-    0 0 0 4px rgba(240, 68, 56, 0.32);
+    0 0 0 1px rgba(255, 255, 255, 0.92),
+    0 0 0 3px rgba(239, 43, 45, 0.28);
   pointer-events: none;
 }
 
